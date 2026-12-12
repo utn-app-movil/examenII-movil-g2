@@ -9,13 +9,13 @@ data class SinModel(
     override val phone: Int = 0,
     override val email: String = "",
     override val address: String = "",
-    val targetPhone: Int = 0,
+    val recipientPhone: Int = 0,
+    val recipientName: String = "",
     val amount: Double = 0.0,
     val description: String = "",
-    val bankSource: String = "",
-    val transactionDate: String = "",
+    val dateTime: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "Sinpe a $targetPhone: \$$amount ($description)".trim()
+        get() = "Sinpe a $recipientName ($recipientPhone): \$$amount ($description)".trim()
 }

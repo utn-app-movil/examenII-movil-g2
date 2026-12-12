@@ -3,8 +3,10 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -32,9 +34,11 @@ class SinCrudActivity : AppCompatActivity() {
     private lateinit var txtAmount: EditText
     private lateinit var txtDescription: EditText
     private lateinit var txtDateTime: EditText
+    private lateinit var spnBank: Spinner
 
     private val viewModel: SinViewModel by viewModels()
     private var currentId: String? = null
+    private var dailyLimit: Double? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,9 +62,14 @@ class SinCrudActivity : AppCompatActivity() {
         txtAmount = findViewById(R.id.txtAmount)
         txtDescription = findViewById(R.id.txtDescription)
         txtDateTime = findViewById(R.id.txtDateTime)
+        spnBank = findViewById(R.id.spnBank)
 
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
+            val banks = viewModel.fetchCatalog()
+            val adapterBank = ArrayAdapter(this@SinCrudActivity, android.R.layout.simple_spinner_item, banks)
+            adapterBank.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spnBank.adapter = adapterBank
+            dailyLimit = viewModel.getDailyLimit()
         }
 
         currentId = intent.getStringExtra(EXTRA_ID)
@@ -84,10 +93,11 @@ class SinCrudActivity : AppCompatActivity() {
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
             txtOriginPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtRecipientPhone.setText(if (item.targetPhone > 0) item.targetPhone.toString() else "")
+            txtRecipientPhone.setText(if (item.recipientPhone > 0) item.recipientPhone.toString() else "")
+            txtRecipientName.setText(item.recipientName)
             txtAmount.setText(item.amount.toString())
             txtDescription.setText(item.description)
-            txtDateTime.setText(item.transactionDate)
+            txtDateTime.setText(item.dateTime)
         }
     }
 
@@ -100,16 +110,47 @@ class SinCrudActivity : AppCompatActivity() {
         val address = txtAddress.text.toString().trim()
         val originPhone = txtOriginPhone.text.toString().toIntOrNull() ?: 0
         val recipientPhone = txtRecipientPhone.text.toString().toIntOrNull() ?: 0
+        val recipientName = txtRecipientName.text.toString().trim()
         val amountVal = txtAmount.text.toString().toDoubleOrNull() ?: 0.0
         val desc = txtDescription.text.toString().trim()
         val dateTimeStr = txtDateTime.text.toString().trim()
 
-        if (id.isEmpty() || name.isEmpty() || recipientPhone <= 0 || amountVal <= 0.0) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        if (id.isEmpty() || name.isEmpty() || recipientName.isEmpty() || amountVal <= 0.0) {
+            showMessage("Please fill in all required fields.")
+            return
+        }
+
+        val originPhoneText = txtOriginPhone.text.toString().trim()
+        val recipientPhoneText = txtRecipientPhone.text.toString().trim()
+        val phoneRegex = Regex("^\\d{8}$")
+        if (!phoneRegex.matches(originPhoneText) || !phoneRegex.matches(recipientPhoneText)) {
+            showMessage("Phone numbers must have exactly 8 digits.")
+            return
+        }
+
+        if (originPhoneText == recipientPhoneText) {
+            showMessage("Origin and recipient phone numbers cannot be the same.")
+            return
+        }
+
+        val parsedDateTime = util.parseStringToDateTimeModern(dateTimeStr)
+        if (parsedDateTime == null) {
+            showMessage("Invalid date and time. Use yyyy-MM-dd HH:mm.")
+            return
+        }
+        if (parsedDateTime.isAfter(LocalDateTime.now())) {
+            showMessage("Date and time cannot be later than the current date.")
+            return
+        }
+
+        val limit = dailyLimit
+        if (limit != null && amountVal > limit) {
+            showMessage("Amount exceeds the daily limit of $limit.")
             return
         }
 
         val model = SinModel(
+            recordId = currentId.orEmpty(),
             id = id,
             name = name,
             firstName = firstName,
@@ -117,11 +158,11 @@ class SinCrudActivity : AppCompatActivity() {
             phone = originPhone,
             email = email,
             address = address,
-            targetPhone = recipientPhone,
+            recipientPhone = recipientPhone,
+            recipientName = recipientName,
             amount = amountVal,
             description = desc,
-            bankSource = "BAC",
-            transactionDate = dateTimeStr
+            dateTime = dateTimeStr
         )
 
         lifecycleScope.launch {
@@ -135,9 +176,13 @@ class SinCrudActivity : AppCompatActivity() {
         }
     }
 
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val id = currentId
+        if (id.isNullOrEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
                 val success = viewModel.delete(id)

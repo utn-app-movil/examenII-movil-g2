@@ -28,6 +28,9 @@
 
         <EditText android:id="@+id/txtRecipientPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono Destinatario (8 digitos)" android:inputType="phone" />
         <EditText android:id="@+id/txtRecipientName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Destinatario" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bank:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnBank" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
         <EditText android:id="@+id/txtAmount" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Monto" android:inputType="numberDecimal" />
         <EditText android:id="@+id/txtDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Descripcion / Pase" />
 

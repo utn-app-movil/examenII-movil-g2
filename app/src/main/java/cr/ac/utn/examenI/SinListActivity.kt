@@ -77,13 +77,13 @@ class SinListActivity : AppCompatActivity(), OnItemClickListener {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
                         it.description.contains(query, ignoreCase = true) ||
-                        it.targetPhone.toString().contains(query)
+                        it.recipientPhone.toString().contains(query)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, SinCrudActivity::class.java, EXTRA_ID, obj.id)
+        util.openActivity(this, SinCrudActivity::class.java, EXTRA_ID, (obj as? SinModel)?.recordId ?: obj.id)
     }
 }
