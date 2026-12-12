@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class RecyRepository(private val dao: RecyDao, private val catalogDao: MasterCatalogDao, private val api: RecyApiService) : IBaseRepository<RecyEntity> {
+class RecyRepository(private val dao: RecyDao, private val catalogDao: RecyCatalogDao, private val api: RecyApiService) : IBaseRepository<RecyEntity> {
     override fun getAllFlow(): Flow<List<RecyEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): RecyEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class RecyRepository(private val dao: RecyDao, private val catalogDao: MasterCat
             val response = api.getCatalog()
             val list = response.body()?.data?.recyclableMaterials?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "RECY_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("RECY_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {

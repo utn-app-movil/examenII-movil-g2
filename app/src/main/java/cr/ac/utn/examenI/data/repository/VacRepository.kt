@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class VacRepository(private val dao: VacDao, private val catalogDao: MasterCatalogDao, private val api: VacApiService) : IBaseRepository<VacEntity> {
+class VacRepository(private val dao: VacDao, private val catalogDao: VacCatalogDao, private val api: VacApiService) : IBaseRepository<VacEntity> {
     override fun getAllFlow(): Flow<List<VacEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): VacEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class VacRepository(private val dao: VacDao, private val catalogDao: MasterCatal
             val response = api.getCatalog()
             val list = response.body()?.data?.vaccines?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "VAC_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("VAC_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {

@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class TrainRepository(private val dao: TrainDao, private val catalogDao: MasterCatalogDao, private val api: TrainApiService) : IBaseRepository<TrainEntity> {
+class TrainRepository(private val dao: TrainDao, private val catalogDao: TrainCatalogDao, private val api: TrainApiService) : IBaseRepository<TrainEntity> {
     override fun getAllFlow(): Flow<List<TrainEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): TrainEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class TrainRepository(private val dao: TrainDao, private val catalogDao: MasterC
             val response = api.getCatalog()
             val list = response.body()?.data?.courses?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "TRAIN_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("TRAIN_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {

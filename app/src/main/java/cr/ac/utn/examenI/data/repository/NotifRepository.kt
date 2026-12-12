@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class NotifRepository(private val dao: NotifDao, private val catalogDao: MasterCatalogDao, private val api: NotifApiService) : IBaseRepository<NotifEntity> {
+class NotifRepository(private val dao: NotifDao, private val catalogDao: NotifCatalogDao, private val api: NotifApiService) : IBaseRepository<NotifEntity> {
     override fun getAllFlow(): Flow<List<NotifEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): NotifEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class NotifRepository(private val dao: NotifDao, private val catalogDao: MasterC
             val response = api.getCatalog()
             val list = response.body()?.data?.priorities?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "NOTIF_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("NOTIF_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {

@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class RecruRepository(private val dao: RecruDao, private val catalogDao: MasterCatalogDao, private val api: RecruApiService) : IBaseRepository<RecruEntity> {
+class RecruRepository(private val dao: RecruDao, private val catalogDao: RecruCatalogDao, private val api: RecruApiService) : IBaseRepository<RecruEntity> {
     override fun getAllFlow(): Flow<List<RecruEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): RecruEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class RecruRepository(private val dao: RecruDao, private val catalogDao: MasterC
             val response = api.getCatalog()
             val list = response.body()?.data?.vacancies?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "RECRU_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("RECRU_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {

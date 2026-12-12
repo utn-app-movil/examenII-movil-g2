@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class WatRepository(private val dao: WatDao, private val catalogDao: MasterCatalogDao, private val api: WatApiService) : IBaseRepository<WatEntity> {
+class WatRepository(private val dao: WatDao, private val catalogDao: WatCatalogDao, private val api: WatApiService) : IBaseRepository<WatEntity> {
     override fun getAllFlow(): Flow<List<WatEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): WatEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class WatRepository(private val dao: WatDao, private val catalogDao: MasterCatal
             val response = api.getCatalog()
             val list = response.body()?.data?.provinces?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "WAT_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("WAT_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {

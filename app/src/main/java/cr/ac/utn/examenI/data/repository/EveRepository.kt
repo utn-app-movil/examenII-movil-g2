@@ -5,7 +5,7 @@ import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class EveRepository(private val dao: EveDao, private val catalogDao: MasterCatalogDao, private val api: EveApiService) : IBaseRepository<EveEntity> {
+class EveRepository(private val dao: EveDao, private val catalogDao: EveCatalogDao, private val api: EveApiService) : IBaseRepository<EveEntity> {
     override fun getAllFlow(): Flow<List<EveEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): EveEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -13,11 +13,10 @@ class EveRepository(private val dao: EveDao, private val catalogDao: MasterCatal
             val response = api.getCatalog()
             val list = response.body()?.data?.venues?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
-                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "EVE_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return catalogDao.getByCategory("EVE_CATALOG").map { it.code }
+        return emptyList()
     }
     override suspend fun syncList() {
         try {
