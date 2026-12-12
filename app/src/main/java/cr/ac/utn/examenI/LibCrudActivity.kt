@@ -3,9 +3,10 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -31,12 +32,13 @@ class LibCrudActivity : AppCompatActivity() {
     private lateinit var chkBook1: CheckBox
     private lateinit var chkBook2: CheckBox
     private lateinit var chkBook3: CheckBox
-    private lateinit var txtBranch: EditText
+    private lateinit var spnBranch: Spinner
     private lateinit var txtResDate: EditText
     private lateinit var txtRetDate: EditText
 
     private val viewModel: LibViewModel by viewModels()
     private var currentId: String? = null
+    private var branches = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,12 +60,17 @@ class LibCrudActivity : AppCompatActivity() {
         chkBook1 = findViewById(R.id.chkBook1)
         chkBook2 = findViewById(R.id.chkBook2)
         chkBook3 = findViewById(R.id.chkBook3)
-        txtBranch = findViewById(R.id.txtBranch)
+        spnBranch = findViewById(R.id.spnBranch)
         txtResDate = findViewById(R.id.txtResDate)
         txtRetDate = findViewById(R.id.txtRetDate)
 
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
+            val fetched = viewModel.fetchCatalog()
+            if (fetched.isNotEmpty()) {
+                branches.clear()
+                branches.addAll(fetched)
+                updateSpinner()
+            }
         }
 
         currentId = intent.getStringExtra(EXTRA_ID)
@@ -73,8 +80,12 @@ class LibCrudActivity : AppCompatActivity() {
             txtResDate.setText(util.formatDateTime(LocalDateTime.now()))
             txtRetDate.setText(util.formatDateTime(LocalDateTime.now().plusDays(7)))
         }
+    }
 
-
+    private fun updateSpinner() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, branches)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spnBranch.adapter = adapter
     }
 
     private fun loadExistingData(id: String) {
@@ -85,15 +96,16 @@ class LibCrudActivity : AppCompatActivity() {
             txtName.setText(item.name)
             txtFirstName.setText(item.firstName)
             txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
+            txtPhone.setText(item.phone)
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
             chkBook1.isChecked = item.reservedBooks.contains("Don Quijote")
             chkBook2.isChecked = item.reservedBooks.contains("Cien Años")
             chkBook3.isChecked = item.reservedBooks.contains("El Principito")
-            txtBranch.setText(item.branch)
-            txtResDate.setText(item.reservationDateTime)
-            txtRetDate.setText(item.returnDateTime)
+            val pos = branches.indexOf(item.branch)
+            if (pos >= 0) spnBranch.setSelection(pos)
+            txtResDate.setText(item.resDate)
+            txtRetDate.setText(item.retDate)
         }
     }
 
@@ -102,15 +114,27 @@ class LibCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val branch = txtBranch.text.toString().trim()
+        val branch = spnBranch.selectedItem?.toString() ?: ""
         val resDateStr = txtResDate.text.toString().trim()
         val retDateStr = txtRetDate.text.toString().trim()
 
         if (id.isEmpty() || name.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Please complete required fields.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val resDt = util.parseStringToDateTimeModern(resDateStr)
+        val retDt = util.parseStringToDateTimeModern(retDateStr)
+        if (resDt == null || retDt == null) {
+            Toast.makeText(this, "Invalid date format (yyyy-MM-dd HH:mm)", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!retDt.isAfter(resDt)) {
+            Toast.makeText(this, "Return date must be after reservation date.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -127,10 +151,10 @@ class LibCrudActivity : AppCompatActivity() {
             phone = phone,
             email = email,
             address = address,
-            reservedBooks = selectedBooks.joinToString(", "),
+            reservedBooks = selectedBooks,
             branch = branch,
-            reservationDateTime = resDateStr,
-            returnDateTime = retDateStr
+            resDate = resDateStr,
+            retDate = retDateStr
         )
 
         lifecycleScope.launch {
