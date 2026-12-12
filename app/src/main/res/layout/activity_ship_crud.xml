@@ -31,7 +31,7 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tipo Contenedor:" android:layout_marginTop="8dp"/>
         <Spinner android:id="@+id/spnContainerType" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
-        <EditText android:id="@+id/txtTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Temperatura (C)" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtTemp" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Temperatura (C)" android:inputType="numberSigned|numberDecimal" />
         <EditText android:id="@+id/txtWeight" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Peso (kg)" android:inputType="numberDecimal" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Producto:" android:layout_marginTop="8dp"/>
