@@ -5,13 +5,13 @@ import androidx.lifecycle.AndroidViewModel
 import cr.ac.utn.examenI.data.local.*
 import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.repository.IBaseRepository
-
+import cr.ac.utn.examenI.data.repository.RepositoryFactory
 import cr.ac.utn.examenI.domain.model.PayModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class PayViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<PayModel> {
-    lateinit var  repository: IBaseRepository<PayEntity>
+    private val repository: IBaseRepository<PayEntity> = RepositoryFactory.getPayRepository(application)
 
     override val itemsFlow: Flow<List<PayModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
     override suspend fun getById(id: String): PayModel? = repository.getById(id)?.toDomain()
