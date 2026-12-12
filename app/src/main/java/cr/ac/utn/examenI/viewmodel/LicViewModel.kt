@@ -9,9 +9,12 @@ import cr.ac.utn.examenI.data.repository.IBaseRepository
 import cr.ac.utn.examenI.domain.model.LicModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import cr.ac.utn.examenI.data.repository.RepositoryFactory
 
 class LicViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<LicModel> {
-    lateinit var  repository: IBaseRepository<LicEntity>
+    val repository: IBaseRepository<LicEntity> =
+        RepositoryFactory.getLicRepository(application)
+
 
     override val itemsFlow: Flow<List<LicModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
     override suspend fun getById(id: String): LicModel? = repository.getById(id)?.toDomain()

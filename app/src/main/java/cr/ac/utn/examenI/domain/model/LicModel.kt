@@ -14,8 +14,10 @@ data class LicModel(
     val expirationDate: String = "",
     val points: Int = 0,
     val active: Boolean = true,
-    val createdBy: String = ""
+    val createdBy: String = "",
+    val medicalCode: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
+
     override val fullName: String
         get() = "$name $firstName $lastName - Licencias: $licenseTypes".trim()
 }

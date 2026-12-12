@@ -19,7 +19,8 @@ data class LicEntity(
     val expirationDate: String = "",
     val points: Int = 0,
     val active: Boolean = true,
-    val createdBy: String = ""
+    val createdBy: String = "",
+    val medicalCode: String = ""
 ) {
     fun toDomain() = LicModel(
         recordId = recordId ?: id ?: "",
@@ -35,7 +36,8 @@ data class LicEntity(
         expirationDate = expirationDate ?: "",
         points = points ?: 0,
         active = active ?: true,
-        createdBy = createdBy ?: ""
+        createdBy = createdBy ?: "",
+        medicalCode = medicalCode ?: ""
     )
 }
 
@@ -53,5 +55,6 @@ fun LicModel.toEntity() = LicEntity(
     expirationDate = expirationDate ?: "",
     points = points,
     active = active,
-    createdBy = createdBy ?: ""
+    createdBy = createdBy ?: "",
+    medicalCode = medicalCode ?: ""
 )
