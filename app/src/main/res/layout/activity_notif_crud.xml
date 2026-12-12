@@ -18,7 +18,7 @@
             android:textStyle="bold"
             android:paddingBottom="12dp" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Remitente" />
+        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID Remitente" android:inputType="number" />
         <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
         <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
         <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
@@ -26,19 +26,13 @@
         <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email Remitente" android:inputType="textEmailAddress" />
         <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
 
-        <EditText android:id="@+id/txtEmailTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Titulo del Correo" />
+        <EditText android:id="@+id/txtTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Titulo" />
         <EditText android:id="@+id/txtMessage" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Mensaje" />
-        <EditText android:id="@+id/txtCC" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="CC" />
-        <EditText android:id="@+id/txtCCO" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="CCO" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Destinatarios:" android:layout_marginTop="8dp"/>
-        <CheckBox android:id="@+id/chkStudents" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Estudiantes" />
-        <CheckBox android:id="@+id/chkTeachers" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Profesorado" />
-        <CheckBox android:id="@+id/chkStaff" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Administrativos" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Prioridad:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnPriority" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Envio (&gt; ahora):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtSendDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-12-31 10:00" />
-
+        <CheckBox android:id="@+id/chkRead" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Leida" />
 
     </LinearLayout>
 </ScrollView>
