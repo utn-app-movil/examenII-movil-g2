@@ -1,30 +1,34 @@
 package cr.ac.utn.examenI
 
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doOnTextChanged
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import cr.ac.utn.examenI.domain.model.Identifier
 import cr.ac.utn.examenI.domain.model.MedModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.MedViewModel
+import cr.ac.utn.examenI.viewmodel.MedViewModelFactory
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class MedListActivity : AppCompatActivity(), OnItemClickListener {
+class MedListActivity : AppCompatActivity() {
     private lateinit var rvList: RecyclerView
     private lateinit var txtSearch: EditText
-    private val viewModel: MedViewModel by viewModels()
+
+    private val viewModel: MedViewModel by viewModels { MedViewModelFactory(application) }
+    private val adapter = MedListAdapter { util.openActivity(this, MedCrudActivity::class.java, EXTRA_ID, it.recordId) }
 
     private var allItems = emptyList<MedModel>()
 
@@ -40,24 +44,21 @@ class MedListActivity : AppCompatActivity(), OnItemClickListener {
 
         rvList = findViewById(R.id.rvList)
         rvList.layoutManager = LinearLayoutManager(this)
+        rvList.adapter = adapter
         txtSearch = findViewById(R.id.txtSearch)
 
         findViewById<Button>(R.id.btnAdd).setOnClickListener {
             util.openActivity(this, MedCrudActivity::class.java)
         }
 
-        txtSearch.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                filterList(s.toString())
-            }
-            override fun afterTextChanged(s: Editable?) {}
-        })
+        txtSearch.doOnTextChanged { text, _, _, _ -> filterList(text?.toString().orEmpty()) }
 
         lifecycleScope.launch {
-            viewModel.itemsFlow.collectLatest { list ->
-                allItems = list
-                filterList(txtSearch.text.toString())
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.itemsFlow.collectLatest { list ->
+                    allItems = list
+                    filterList(txtSearch.text.toString())
+                }
             }
         }
     }
@@ -67,6 +68,9 @@ class MedListActivity : AppCompatActivity(), OnItemClickListener {
         lifecycleScope.launch {
             viewModel.fetchCatalog()
             viewModel.syncList()
+            viewModel.lastErrorMessage?.let {
+                Toast.makeText(this@MedListActivity, it, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -74,16 +78,13 @@ class MedListActivity : AppCompatActivity(), OnItemClickListener {
         val filtered = if (query.isBlank()) {
             allItems
         } else {
-            allItems.filter {
-                it.fullName.contains(query, ignoreCase = true) ||
-                        it.medications.contains(query, ignoreCase = true) ||
-                        it.doctor.contains(query, ignoreCase = true)
+            allItems.filter { item ->
+                item.fullName.contains(query, ignoreCase = true) ||
+                        item.id.contains(query) ||
+                        item.bloodPressure.contains(query) ||
+                        item.medications.any { it.contains(query, ignoreCase = true) }
             }
         }
-        rvList.adapter = ListAdapter(filtered, this)
-    }
-
-    override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, MedCrudActivity::class.java, EXTRA_ID, obj.id)
+        adapter.submitList(filtered)
     }
 }
