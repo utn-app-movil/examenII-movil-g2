@@ -5,6 +5,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -32,17 +33,17 @@ class EnsListActivity : AppCompatActivity(), OnItemClickListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_ens_list)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.ens_main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        rvList = findViewById(R.id.rvList)
+        rvList = findViewById(R.id.ens_rvList)
         rvList.layoutManager = LinearLayoutManager(this)
-        txtSearch = findViewById(R.id.txtSearch)
+        txtSearch = findViewById(R.id.ens_txtSearch)
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<Button>(R.id.ens_btnAdd).setOnClickListener {
             util.openActivity(this, EnsCrudActivity::class.java)
         }
 
@@ -67,6 +68,9 @@ class EnsListActivity : AppCompatActivity(), OnItemClickListener {
         lifecycleScope.launch {
             viewModel.fetchCatalog()
             viewModel.syncList()
+            viewModel.lastMessage?.let {
+                Toast.makeText(this@EnsListActivity, it, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -85,6 +89,7 @@ class EnsListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, EnsCrudActivity::class.java, EXTRA_ID, obj.id)
+        val policy = obj as? EnsModel ?: return
+        util.openActivity(this, EnsCrudActivity::class.java, EXTRA_ID, policy.recordId)
     }
 }
