@@ -5,6 +5,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -65,8 +66,16 @@ class InvListActivity : AppCompatActivity(), OnItemClickListener {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
-            viewModel.syncList()
+            try {
+                viewModel.fetchCatalog()
+                viewModel.syncList()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@InvListActivity,
+                    "No se pudo actualizar el inventario.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 
@@ -85,6 +94,13 @@ class InvListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, InvCrudActivity::class.java, EXTRA_ID, obj.id)
+        val item = obj as InvModel
+
+        util.openActivity(
+            this,
+            InvCrudActivity::class.java,
+            EXTRA_ID,
+            item.recordId
+        )
     }
 }

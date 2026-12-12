@@ -2,6 +2,7 @@ package cr.ac.utn.examenI.data.local.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import cr.ac.utn.examenI.domain.model.InvModel
 
 @Entity(tableName = "tbl_inventory")
@@ -19,12 +20,13 @@ data class InvEntity(
     val quantity: Int = 0,
     val supplier: String = "",
     val unitCost: Double = 0.0,
+    @SerializedName("dateTime")
     val entryDateTime: String = "",
     val createdBy: String = ""
 ) {
     fun toDomain() = InvModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
+        recordId = recordId ?: "",
+        id = id ?: "",
         name = name ?: "",
         firstName = firstName ?: "",
         lastName = lastName ?: "",
@@ -42,7 +44,7 @@ data class InvEntity(
 }
 
 fun InvModel.toEntity() = InvEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
+    recordId = recordId,
     id = id ?: "",
     name = name ?: "",
     firstName = firstName ?: "",

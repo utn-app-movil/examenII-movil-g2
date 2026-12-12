@@ -12,7 +12,7 @@ interface InvDao {
     @Query("SELECT * FROM tbl_inventory")
     fun getAllFlow(): Flow<List<InvEntity>>
 
-    @Query("SELECT * FROM tbl_inventory WHERE recordId = :recordId OR id = :recordId LIMIT 1")
+    @Query("SELECT * FROM tbl_inventory WHERE recordId = :recordId LIMIT 1")
     suspend fun getById(recordId: String): InvEntity?
 
     @Upsert
@@ -21,6 +21,6 @@ interface InvDao {
     @Upsert
     suspend fun upsertAll(entities: List<InvEntity>)
 
-    @Query("DELETE FROM tbl_inventory WHERE recordId = :recordId OR id = :recordId")
+    @Query("DELETE FROM tbl_inventory WHERE recordId = :recordId")
     suspend fun deleteById(recordId: String)
 }

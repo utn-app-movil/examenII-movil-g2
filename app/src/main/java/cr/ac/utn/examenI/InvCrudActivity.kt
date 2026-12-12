@@ -1,6 +1,7 @@
 package cr.ac.utn.examenI
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
@@ -38,7 +39,7 @@ class InvCrudActivity : AppCompatActivity() {
 
     private val viewModel: InvViewModel by viewModels()
     private var currentId: String? = null
-    private var suppliers = mutableListOf("Proveedor A", "Proveedor B", "Proveedor C")
+    private var suppliers = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,22 +65,22 @@ class InvCrudActivity : AppCompatActivity() {
         txtUnitCost = findViewById(R.id.txtUnitCost)
         txtDateTime = findViewById(R.id.txtDateTime)
 
-        updateSupplierSpinner()
-
         lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                suppliers.clear()
-                suppliers.addAll(fetched)
-                updateSupplierSpinner()
-            }
-        }
+            val fetched = viewModel.getLocalSuppliers()
 
-        currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now()))
+            suppliers.clear()
+            suppliers.addAll(fetched)
+            updateSupplierSpinner()
+
+            currentId = intent.getStringExtra(EXTRA_ID)
+
+            if (!currentId.isNullOrEmpty()) {
+                loadExistingData(currentId!!)
+            } else {
+                txtDateTime.setText(
+                    util.formatDateTime(LocalDateTime.now())
+                )
+            }
         }
 
 
@@ -117,7 +118,7 @@ class InvCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim().toIntOrNull()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
         val productCode = txtProductCode.text.toString().trim()
@@ -127,8 +128,26 @@ class InvCrudActivity : AppCompatActivity() {
         val unitCost = txtUnitCost.text.toString().toDoubleOrNull() ?: 0.0
         val dateTimeStr = txtDateTime.text.toString().trim()
 
-        if (id.isEmpty() || productCode.isEmpty() || productName.isEmpty()) {
-            Toast.makeText(this, "Por favor complete Cédula, Código de Producto y Nombre.", Toast.LENGTH_SHORT).show()
+        if (id.isEmpty() || name.isEmpty() || firstName.isEmpty() ||
+            lastName.isEmpty() || email.isEmpty() ||
+            productCode.isEmpty() || productName.isEmpty()) {
+
+            Toast.makeText(this, "Por favor complete los campos obligatorios.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (id.length !in 9..12 || !id.all { it.isDigit() }) {
+            Toast.makeText(this, "La cédula debe contener entre 9 y 12 dígitos.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, "Ingrese un correo electrónico válido.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (phone == null || phone <= 0) {
+            Toast.makeText(this, "Ingrese un número de teléfono válido.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -137,7 +156,37 @@ class InvCrudActivity : AppCompatActivity() {
             return
         }
 
+        if (unitCost <= 0 || !unitCost.isFinite()) {
+            Toast.makeText(
+                this,
+                "El costo unitario debe ser mayor a 0.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        if (supplier.isEmpty()) {
+            Toast.makeText(
+                this,
+                "Debe seleccionar un proveedor.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        val entryDate = util.parseStringToDateTimeModern(dateTimeStr)
+
+        if (entryDate == null || entryDate.isAfter(LocalDateTime.now())) {
+            Toast.makeText(
+                this,
+                "La fecha y hora deben ser válidas y no pueden ser mayores a la actual.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
         val model = InvModel(
+            recordId = currentId ?: "",
             id = id,
             name = name,
             firstName = firstName,
@@ -150,7 +199,7 @@ class InvCrudActivity : AppCompatActivity() {
             quantity = quantity,
             supplier = supplier,
             unitCost = unitCost,
-            entryDateTime = dateTimeStr
+            entryDateTime = util.formatDateTime(entryDate)
         )
 
         lifecycleScope.launch {
@@ -165,7 +214,7 @@ class InvCrudActivity : AppCompatActivity() {
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
+        val id = currentId ?: return
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
