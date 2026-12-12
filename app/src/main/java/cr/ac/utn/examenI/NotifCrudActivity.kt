@@ -3,9 +3,10 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.widget.ArrayAdapter
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -14,11 +15,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import cr.ac.utn.examenI.domain.model.NotifModel
+import cr.ac.utn.examenI.domain.validation.NotifValidator
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.NotifViewModel
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 
 class NotifCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -28,17 +29,14 @@ class NotifCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var txtEmailTitle: EditText
+    private lateinit var txtTitle: EditText
     private lateinit var txtMessage: EditText
-    private lateinit var txtCC: EditText
-    private lateinit var txtCCO: EditText
-    private lateinit var chkStudents: CheckBox
-    private lateinit var chkTeachers: CheckBox
-    private lateinit var chkStaff: CheckBox
-    private lateinit var txtSendDateTime: EditText
+    private lateinit var spnPriority: Spinner
+    private lateinit var chkRead: CheckBox
 
     private val viewModel: NotifViewModel by viewModels()
     private var currentId: String? = null
+    private var priorities: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,81 +55,74 @@ class NotifCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
-        txtEmailTitle = findViewById(R.id.txtEmailTitle)
+        txtTitle = findViewById(R.id.txtTitle)
         txtMessage = findViewById(R.id.txtMessage)
-        txtCC = findViewById(R.id.txtCC)
-        txtCCO = findViewById(R.id.txtCCO)
-        chkStudents = findViewById(R.id.chkStudents)
-        chkTeachers = findViewById(R.id.chkTeachers)
-        chkStaff = findViewById(R.id.chkStaff)
-        txtSendDateTime = findViewById(R.id.txtSendDateTime)
-
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
+        spnPriority = findViewById(R.id.spnPriority)
+        chkRead = findViewById(R.id.chkRead)
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtSendDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(1)))
-        }
 
-
-    }
-
-    private fun loadExistingData(id: String) {
         lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            txtEmailTitle.setText(item.title)
-            txtMessage.setText(item.message)
-            txtSendDateTime.setText(item.sentDateTime)
+            loadPriorities()
+            if (!currentId.isNullOrEmpty()) loadExistingData(currentId!!)
         }
     }
+
+    // Gets the catalog from the API, stores it in Room and fills the dropdown from Room.
+    private suspend fun loadPriorities() {
+        priorities = viewModel.fetchCatalog()
+        if (priorities.isEmpty()) {
+            Toast.makeText(this, NotifValidator.MSG_CATALOG, Toast.LENGTH_SHORT).show()
+        }
+        spnPriority.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, priorities)
+    }
+
+    private suspend fun loadExistingData(id: String) {
+        val item = viewModel.getById(id) ?: return
+        txtId.setText(item.id)
+        txtId.isEnabled = false
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        txtTitle.setText(item.title)
+        txtMessage.setText(item.message)
+        chkRead.isChecked = item.read
+        val position = priorities.indexOf(item.priority)
+        if (position >= 0) spnPriority.setSelection(position)
+    }
+
+    private fun buildModel() = NotifModel(
+        id = txtId.text.toString().trim(),
+        name = txtName.text.toString().trim(),
+        firstName = txtFirstName.text.toString().trim(),
+        lastName = txtLastName.text.toString().trim(),
+        phone = txtPhone.text.toString().trim().toIntOrNull() ?: 0,
+        email = txtEmail.text.toString().trim(),
+        address = txtAddress.text.toString().trim(),
+        title = txtTitle.text.toString().trim(),
+        message = txtMessage.text.toString().trim(),
+        priority = spnPriority.selectedItem?.toString().orEmpty(),
+        read = chkRead.isChecked
+    )
 
     private fun doSave() {
-        val id = txtId.text.toString().trim()
-        val name = txtName.text.toString().trim()
-        val firstName = txtFirstName.text.toString().trim()
-        val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
-        val email = txtEmail.text.toString().trim()
-        val address = txtAddress.text.toString().trim()
-        val title = txtEmailTitle.text.toString().trim()
-        val msg = txtMessage.text.toString().trim()
-        val dateTimeStr = txtSendDateTime.text.toString().trim()
-
-        if (id.isEmpty() || title.isEmpty() || msg.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+        val model = buildModel()
+        val error = NotifValidator.validate(model)
+        if (error != null) {
+            Toast.makeText(this, error, Toast.LENGTH_SHORT).show()
             return
         }
 
-        val model = NotifModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
-            email = email,
-            address = address,
-            title = title,
-            message = msg,
-            channel = "EMAIL",
-            priority = "ALTA",
-            read = false,
-            sentDateTime = dateTimeStr
-        )
-
+        val isNew = currentId.isNullOrEmpty()
         lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
+            if (isNew && viewModel.existsDuplicate(model)) {
+                Toast.makeText(this@NotifCrudActivity, NotifValidator.MSG_DUPLICATE, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val success = viewModel.save(model, isNew)
             if (success) {
                 Toast.makeText(this@NotifCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
                 finish()
