@@ -17,13 +17,16 @@ class PayenRepository(
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.insurers?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                return list
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                catalogDao.upsertInsurers(data.insurers.orEmpty().map { PayenInsurerCatalogEntity(it.code, it.name) })
+                catalogDao.upsertBaseCoverages(data.baseCoverages.orEmpty().map { PayenBaseCoverageCatalogEntity(it.insurer, it.minCoverage, it.minPremium) })
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return getInsurers().map { it.name }
     }
+    suspend fun getInsurers() = catalogDao.getInsurers()
+    suspend fun getBaseCoverage(insurer: String) = catalogDao.getBaseCoverage(insurer)
     override suspend fun syncList() {
         try {
             val response = api.getAll()
@@ -32,15 +35,26 @@ class PayenRepository(
     }
     override suspend fun save(item: PayenEntity, isNew: Boolean): Boolean {
         try {
-            val res = if (isNew) api.create(item) else api.update(item.recordId, item)
-            val updated = res.body()?.data ?: item
-            dao.upsert(updated)
-            return true
-        } catch (e: Exception) { e.printStackTrace(); dao.upsert(item); return true }
+            val session = userSessionDao.getSession() ?: return false
+            val newItem = item.copy(createdBy = session.userId)
+            val res = if (isNew) api.create(newItem) else api.update(newItem.recordId, newItem)
+            val updated = res.body()?.data
+
+            if (res.isSuccessful && updated != null) {
+                dao.upsert(updated)
+                return true
+            }
+            return false
+        } catch (e: Exception) { e.printStackTrace(); return false }
     }
     override suspend fun delete(id: String): Boolean {
-        try { api.delete(id) } catch (e: Exception) { e.printStackTrace() }
-        dao.deleteById(id)
-        return true
+        try {
+            val res = api.delete(id)
+            if (res.isSuccessful) {
+                dao.deleteById(id)
+                return true
+            }
+            return false
+        } catch (e: Exception) { e.printStackTrace(); return false }
     }
 }

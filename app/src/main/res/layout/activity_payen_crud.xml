@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/payen_title"
+            android:text="Pagos de pólizas de seguro"
             android:textSize="20sp"
             android:textStyle="bold"
             android:paddingBottom="12dp" />
@@ -26,23 +26,11 @@
         <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
         <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
 
-        <EditText android:id="@+id/txtSpecialty" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Especialidad Medica" />
-        <EditText android:id="@+id/txtApptCost" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Costo Cita" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/txtMedicineCost" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Costo Medicamentos" android:inputType="numberDecimal" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Medicamentos:" android:layout_marginTop="8dp"/>
-        <CheckBox android:id="@+id/chkMed1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Analgesicos" />
-        <CheckBox android:id="@+id/chkMed2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Antibioticos" />
-        <CheckBox android:id="@+id/chkMed3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Antiinflamatorios" />
-
-        <EditText android:id="@+id/txtReimbursement" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Calculo Reembolso (80%)" android:enabled="false" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Cita (yyyy-MM-dd HH:mm):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtApptDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-10 10:00" />
-
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Reclamo (yyyy-MM-dd HH:mm):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtClaimDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-12 14:00" />
-
+        <EditText android:id="@+id/txtPolicyNum" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Número de póliza" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Aseguradora:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnInsurer" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText android:id="@+id/txtPremium" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Prima" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/txtCoverage" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cobertura" android:inputType="numberDecimal" />
 
     </LinearLayout>
 </ScrollView>
