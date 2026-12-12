@@ -30,7 +30,8 @@ class EveCrudActivity : AppCompatActivity() {
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
     private lateinit var txtInstitution: EditText
-    private lateinit var txtVenue: EditText
+
+    private lateinit var spnVenue: Spinner
     private lateinit var txtSeatNum: EditText
     private lateinit var spnEventType: Spinner
     private lateinit var txtDateTime: EditText
@@ -40,6 +41,8 @@ class EveCrudActivity : AppCompatActivity() {
 
     private var currentRecordId: String = ""
     private var eventTypes = mutableListOf("Teatro", "Cine", "Concierto", "Conferencia")
+
+    private var venues = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,7 +62,7 @@ class EveCrudActivity : AppCompatActivity() {
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
         txtInstitution = findViewById(R.id.txtInstitution)
-        txtVenue = findViewById(R.id.txtVenue)
+        spnVenue = findViewById(R.id.spnVenue)
         txtSeatNum = findViewById(R.id.txtSeatNum)
         spnEventType = findViewById(R.id.spnEventType)
         txtDateTime = findViewById(R.id.txtDateTime)
@@ -95,7 +98,10 @@ class EveCrudActivity : AppCompatActivity() {
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
             txtInstitution.setText(item.institution)
-            txtVenue.setText(item.venue)
+            val venuePosition = venues.indexOf(item.venue)
+            if (venuePosition >= 0) {
+                spnVenue.setSelection(venuePosition)
+            }
             txtSeatNum.setText(item.seatNumber)
             val pos = eventTypes.indexOf(item.eventType)
             if (pos >= 0) spnEventType.setSelection(pos)
@@ -112,7 +118,7 @@ class EveCrudActivity : AppCompatActivity() {
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
         val institution = txtInstitution.text.toString().trim()
-        val venue = txtVenue.text.toString().trim()
+        val venue = spnVenue.selectedItem?.toString() ?: ""
         val seat = txtSeatNum.text.toString().trim()
         val eventType = spnEventType.selectedItem?.toString() ?: ""
         val dateTimeStr = txtDateTime.text.toString().trim()
