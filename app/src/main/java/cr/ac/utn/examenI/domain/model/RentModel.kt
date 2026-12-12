@@ -9,7 +9,7 @@ data class RentModel(
     override val phone: Int = 0,
     override val email: String = "",
     override val address: String = "",
-    val propertyAddress: String = "",
+    val propertyCode: String = "",
     val province: String = "",
     val canton: String = "",
     val district: String = "",
@@ -17,6 +17,7 @@ data class RentModel(
     val deposit: Double = 0.0,
     val contractMonths: Int = 0,
     val startDate: String = "",
+    val endDate: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String

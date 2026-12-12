@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
@@ -14,10 +13,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import cr.ac.utn.examenI.data.local.entities.CantonEntity
+import cr.ac.utn.examenI.data.local.entities.DistrictEntity
+import cr.ac.utn.examenI.data.local.entities.ProvinceEntity
 import cr.ac.utn.examenI.domain.model.RentModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.RentViewModel
+import cr.ac.utn.examenI.viewmodel.TerritoryViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -29,14 +32,23 @@ class RentCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var spnVehicleType: Spinner
-    private lateinit var txtPlate: EditText
-    private lateinit var txtMileage: EditText
-    private lateinit var txtDriverLicense: EditText
+    private lateinit var spnProvince: Spinner
+    private lateinit var spnCanton: Spinner
+    private lateinit var spnDistrict: Spinner
+    private lateinit var spnPropertyCode: Spinner
+    private lateinit var txtMonthlyRent: EditText
+    private lateinit var txtDeposit: EditText
+    private lateinit var txtStartDate: EditText
+    private lateinit var txtEndDate: EditText
 
     private val viewModel: RentViewModel by viewModels()
+    private val territoryViewModel: TerritoryViewModel by viewModels()
     private var currentId: String? = null
-    private val vehicleTypes = mutableListOf("Hatchback", "Sedan", "SUV", "Microbus")
+    private val propertyCodes = mutableListOf("DEP-101", "DEP-102", "DEP-201", "DEP-202", "CASA-301")
+
+    private var provincesList = emptyList<ProvinceEntity>()
+    private var cantonsList = emptyList<CantonEntity>()
+    private var districtsList = emptyList<DistrictEntity>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,34 +67,88 @@ class RentCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
-        spnVehicleType = findViewById(R.id.spnVehicleType)
-        txtPlate = findViewById(R.id.txtPlate)
-        txtMileage = findViewById(R.id.txtMileage)
-        txtDriverLicense = findViewById(R.id.txtDriverLicense)
+        spnProvince = findViewById(R.id.spnProvince)
+        spnCanton = findViewById(R.id.spnCanton)
+        spnDistrict = findViewById(R.id.spnDistrict)
+        spnPropertyCode = findViewById(R.id.spnPropertyCode)
+        txtMonthlyRent = findViewById(R.id.txtMonthlyRent)
+        txtDeposit = findViewById(R.id.txtDeposit)
+        txtStartDate = findViewById(R.id.txtStartDate)
+        txtEndDate = findViewById(R.id.txtEndDate)
 
-        updateSpinner()
+        updatePropertySpinner()
+        setupTerritorySpinners()
 
         lifecycleScope.launch {
             val fetched = viewModel.fetchCatalog()
             if (fetched.isNotEmpty()) {
-                vehicleTypes.clear()
-                vehicleTypes.addAll(fetched)
-                updateSpinner()
+                propertyCodes.clear()
+                propertyCodes.addAll(fetched)
+                updatePropertySpinner()
             }
         }
 
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
             loadExistingData(currentId!!)
+        } else {
+            val now = LocalDate.now()
+            txtStartDate.setText(util.formatDate(now))
+            txtEndDate.setText(util.formatDate(now.plusYears(1)))
         }
-
-
     }
 
-    private fun updateSpinner() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, vehicleTypes)
+    private fun updatePropertySpinner() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, propertyCodes)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnVehicleType.adapter = adapter
+        spnPropertyCode.adapter = adapter
+    }
+
+    private fun setupTerritorySpinners() {
+        lifecycleScope.launch {
+            territoryViewModel.syncTerritory()
+        }
+
+        lifecycleScope.launch {
+            territoryViewModel.getProvinces().collect { list ->
+                provincesList = list
+                val adapter = ArrayAdapter(this@RentCrudActivity, android.R.layout.simple_spinner_item, list.map { it.name })
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                spnProvince.adapter = adapter
+            }
+        }
+
+        spnProvince.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                val selectedName = spnProvince.selectedItem?.toString() ?: return
+                val prov = provincesList.find { it.name == selectedName } ?: return
+                lifecycleScope.launch {
+                    territoryViewModel.getCantons(prov.id).collect { list ->
+                        cantonsList = list
+                        val adapter = ArrayAdapter(this@RentCrudActivity, android.R.layout.simple_spinner_item, list.map { it.name })
+                        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                        spnCanton.adapter = adapter
+                    }
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+
+        spnCanton.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                val selectedName = spnCanton.selectedItem?.toString() ?: return
+                val canton = cantonsList.find { it.name == selectedName } ?: return
+                lifecycleScope.launch {
+                    territoryViewModel.getDistricts(canton.id).collect { list ->
+                        districtsList = list
+                        val adapter = ArrayAdapter(this@RentCrudActivity, android.R.layout.simple_spinner_item, list.map { it.name })
+                        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                        spnDistrict.adapter = adapter
+                    }
+                }
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
     }
 
     private fun loadExistingData(id: String) {
@@ -96,9 +162,13 @@ class RentCrudActivity : AppCompatActivity() {
             txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
-            txtPlate.setText(item.propertyAddress)
-            txtMileage.setText(item.monthlyRent.toString())
-            txtDriverLicense.setText(item.deposit.toString())
+            txtMonthlyRent.setText(item.monthlyRent.toString())
+            txtDeposit.setText(item.deposit.toString())
+            txtStartDate.setText(item.startDate)
+            txtEndDate.setText(item.endDate)
+
+            val propPos = propertyCodes.indexOf(item.propertyCode)
+            if (propPos >= 0) spnPropertyCode.setSelection(propPos)
         }
     }
 
@@ -110,11 +180,16 @@ class RentCrudActivity : AppCompatActivity() {
         val phone = txtPhone.text.toString().toIntOrNull() ?: 0
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val propAddr = txtPlate.text.toString().trim()
-        val monthlyRent = txtMileage.text.toString().toDoubleOrNull() ?: 0.0
-        val deposit = txtDriverLicense.text.toString().toDoubleOrNull() ?: 0.0
+        val province = spnProvince.selectedItem?.toString() ?: ""
+        val canton = spnCanton.selectedItem?.toString() ?: ""
+        val district = spnDistrict.selectedItem?.toString() ?: ""
+        val propertyCode = spnPropertyCode.selectedItem?.toString() ?: ""
+        val monthlyRent = txtMonthlyRent.text.toString().toDoubleOrNull() ?: 0.0
+        val deposit = txtDeposit.text.toString().toDoubleOrNull() ?: 0.0
+        val startDate = txtStartDate.text.toString().trim()
+        val endDate = txtEndDate.text.toString().trim()
 
-        if (id.isEmpty() || name.isEmpty() || propAddr.isEmpty()) {
+        if (id.isEmpty() || name.isEmpty() || propertyCode.isEmpty()) {
             Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
             return
         }
@@ -127,14 +202,15 @@ class RentCrudActivity : AppCompatActivity() {
             phone = phone,
             email = email,
             address = address,
-            propertyAddress = propAddr,
-            province = "San José",
-            canton = "San José Central",
-            district = "Merced",
+            propertyCode = propertyCode,
+            province = province,
+            canton = canton,
+            district = district,
             monthlyRent = monthlyRent,
             deposit = deposit,
             contractMonths = 12,
-            startDate = util.formatDate(LocalDate.now())
+            startDate = startDate,
+            endDate = endDate
         )
 
         lifecycleScope.launch {

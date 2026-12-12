@@ -5,13 +5,19 @@ import androidx.lifecycle.AndroidViewModel
 import cr.ac.utn.examenI.data.local.*
 import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.repository.IBaseRepository
+import cr.ac.utn.examenI.data.repository.RepositoryFactory
 
 import cr.ac.utn.examenI.domain.model.RentModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+
 class RentViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<RentModel> {
-    lateinit var  repository: IBaseRepository<RentEntity>
+    lateinit var repository: IBaseRepository<RentEntity>
+
+    init {
+        repository = RepositoryFactory.getRentRepository(application)
+    }
 
     override val itemsFlow: Flow<List<RentModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
     override suspend fun getById(id: String): RentModel? = repository.getById(id)?.toDomain()
