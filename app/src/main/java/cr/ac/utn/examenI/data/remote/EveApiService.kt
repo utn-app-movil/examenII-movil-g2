@@ -6,14 +6,14 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface EveApiService {
-
+    @GET("api/events/catalog")
     suspend fun getCatalog(): Response<ApiResponse<EveCatalogDto>>
-
+    @GET("api/events")
     suspend fun getAll(): Response<ApiResponse<List<EveEntity>>>
-
-    suspend fun create( item: EveEntity): Response<ApiResponse<EveEntity>>
-
-    suspend fun update( id: String,  item: EveEntity): Response<ApiResponse<EveEntity>>
-
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @POST("api/events")
+    suspend fun create(@Body item: EveEntity): Response<ApiResponse<EveEntity>>
+    @PUT("api/events/{id}")
+    suspend fun update(@Path("id") id: String, @Body item: EveEntity): Response<ApiResponse<EveEntity>>
+    @DELETE("api/events/{id}")
+    suspend fun delete(@Path("id") id: String): Response<ApiResponse<Unit>>
 }

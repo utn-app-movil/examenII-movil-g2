@@ -37,6 +37,8 @@ class EveCrudActivity : AppCompatActivity() {
 
     private val viewModel: EveViewModel by viewModels()
     private var currentId: String? = null
+
+    private var currentRecordId: String = ""
     private var eventTypes = mutableListOf("Teatro", "Cine", "Concierto", "Conferencia")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,15 +66,6 @@ class EveCrudActivity : AppCompatActivity() {
 
         updateSpinner()
 
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                eventTypes.clear()
-                eventTypes.addAll(fetched)
-                updateSpinner()
-            }
-        }
-
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
             loadExistingData(currentId!!)
@@ -92,6 +85,7 @@ class EveCrudActivity : AppCompatActivity() {
     private fun loadExistingData(id: String) {
         lifecycleScope.launch {
             val item = viewModel.getById(id) ?: return@launch
+            currentRecordId = item.recordId
             txtId.setText(item.id)
             txtId.isEnabled = false
             txtName.setText(item.name)
@@ -140,6 +134,7 @@ class EveCrudActivity : AppCompatActivity() {
         }
 
         val model = EveModel(
+            recordId = currentRecordId,
             id = id,
             name = name,
             firstName = firstName,
@@ -166,7 +161,7 @@ class EveCrudActivity : AppCompatActivity() {
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
+        val id = currentRecordId
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
