@@ -17,9 +17,13 @@ class CliRepository(
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.services?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                return list
+            val services = response.body()?.data?.services ?: emptyList()
+            if (services.isNotEmpty()) {
+                val entities = services.map {
+                    CliServiceCatalogEntity(id = it.id, name = it.name, checkBox = it.checkBox)
+                }
+                catalogDao.upsertServices(entities)
+                return services.map { it.name }
             }
         } catch (e: Exception) { e.printStackTrace() }
         return emptyList()
@@ -31,9 +35,11 @@ class CliRepository(
         } catch (e: Exception) { e.printStackTrace() }
     }
     override suspend fun save(item: CliEntity, isNew: Boolean): Boolean {
+        val session = userSessionDao.getSession()
+        val itemWithUser = item.copy(createdBy = session?.userId ?: "")
         try {
-            val res = if (isNew) api.create(item) else api.update(item.recordId, item)
-            val updated = res.body()?.data ?: item
+            val res = if (isNew) api.create(itemWithUser) else api.update(itemWithUser.recordId, itemWithUser)
+            val updated = res.body()?.data ?: itemWithUser
             dao.upsert(updated)
             return true
         } catch (e: Exception) { e.printStackTrace(); dao.upsert(item); return true }
@@ -43,4 +49,10 @@ class CliRepository(
         dao.deleteById(id)
         return true
     }
+
+    suspend fun isCorporateIdDuplicated(corporateId: String, excludingRecordId: String?): Boolean {
+        val existing = dao.getByCorporateId(corporateId) ?: return false
+        return existing.recordId != excludingRecordId
+    }
 }
+
