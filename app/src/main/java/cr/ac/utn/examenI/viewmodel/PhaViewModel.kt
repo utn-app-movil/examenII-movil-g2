@@ -8,12 +8,18 @@ import cr.ac.utn.examenI.data.repository.IBaseRepository
 
 import cr.ac.utn.examenI.domain.model.PhaModel
 import kotlinx.coroutines.flow.Flow
+import cr.ac.utn.examenI.data.repository.RepositoryFactory
 import kotlinx.coroutines.flow.map
 
 class PhaViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<PhaModel> {
-    lateinit var  repository: IBaseRepository<PhaEntity>
 
-    override val itemsFlow: Flow<List<PhaModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
+    private val repository: IBaseRepository<PhaEntity> =
+        RepositoryFactory.getPhaRepository(application)
+
+    override val itemsFlow: Flow<List<PhaModel>> =
+        repository.getAllFlow().map { list ->
+            list.map { it.toDomain() }
+        }
     override suspend fun getById(id: String): PhaModel? = repository.getById(id)?.toDomain()
     override suspend fun fetchCatalog(): List<String> = repository.fetchCatalog()
     override suspend fun syncList() = repository.syncList()

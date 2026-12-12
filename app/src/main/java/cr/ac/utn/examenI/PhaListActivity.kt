@@ -32,6 +32,7 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_pha_list)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -48,9 +49,11 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
 
         txtSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 filterList(s.toString())
             }
+
             override fun afterTextChanged(s: Editable?) {}
         })
 
@@ -64,6 +67,7 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
 
     override fun onResume() {
         super.onResume()
+
         lifecycleScope.launch {
             viewModel.fetchCatalog()
             viewModel.syncList()
@@ -80,10 +84,18 @@ class PhaListActivity : AppCompatActivity(), OnItemClickListener {
                         it.medicineCode.contains(query, ignoreCase = true)
             }
         }
+
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, PhaCrudActivity::class.java, EXTRA_ID, obj.id)
+        if (obj is PhaModel) {
+            util.openActivity(
+                this,
+                PhaCrudActivity::class.java,
+                EXTRA_ID,
+                obj.recordId
+            )
+        }
     }
 }
