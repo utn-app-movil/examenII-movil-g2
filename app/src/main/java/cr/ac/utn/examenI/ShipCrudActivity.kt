@@ -39,7 +39,7 @@ class ShipCrudActivity : AppCompatActivity() {
     private lateinit var txtDateTime: EditText
 
     private val viewModel: ShipViewModel by viewModels()
-    private var currentId: String? = null   // recordId of the shipment being edited (null = new one)
+    private var currentId: String? = null
     private var containerTypes = listOf<ShipContainerTypeCatalogEntity>()
     private var products = listOf<ShipTransportProductCatalogEntity>()
 
@@ -73,8 +73,8 @@ class ShipCrudActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
-            viewModel.fetchCatalog()                        // catalog: API -> Room
-            containerTypes = viewModel.getContainerTypes()  // the spinners are filled from Room
+            viewModel.fetchCatalog()
+            containerTypes = viewModel.getContainerTypes()
             products = viewModel.getProducts()
             fillSpinners()
             if (!currentId.isNullOrEmpty()) loadExistingData(currentId!!)
@@ -181,7 +181,6 @@ class ShipCrudActivity : AppCompatActivity() {
             return
         }
 
-        // 4. Date: yyyy-MM-dd HH:mm and not in the future
         val dateTime = util.parseStringToDateTimeModern(txtDateTime.text.toString())
         if (dateTime == null) {
             showError(txtDateTime, "Fecha inválida. Use el formato yyyy-MM-dd HH:mm.")
@@ -210,7 +209,6 @@ class ShipCrudActivity : AppCompatActivity() {
         )
 
         lifecycleScope.launch {
-            // 5. The container number must be unique
             if (viewModel.containerExists(containerNum, currentId.orEmpty())) {
                 showError(txtContainerNum, getString(R.string.TextDuplicateData))
                 return@launch
@@ -246,7 +244,6 @@ class ShipCrudActivity : AppCompatActivity() {
         return true
     }
 
-    // A new record cannot be deleted, so the "Delete" icon is hidden.
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
         menu?.findItem(R.id.mnu_delete)?.isVisible = !currentId.isNullOrEmpty()
         return super.onPrepareOptionsMenu(menu)
