@@ -3,6 +3,7 @@ package cr.ac.utn.examenI.data.local.entities
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import cr.ac.utn.examenI.domain.model.EveModel
+import com.google.gson.annotations.SerializedName
 
 @Entity(tableName = "tbl_events")
 data class EveEntity(
@@ -11,13 +12,15 @@ data class EveEntity(
     val name: String = "",
     val firstName: String = "",
     val lastName: String = "",
-    val phone: Int = 0,
+    val phone: String = "",
     val email: String = "",
     val address: String = "",
     val institution: String = "",
     val venue: String = "",
+    @SerializedName("seatNum")
     val seatNumber: String = "",
     val eventType: String = "",
+    @SerializedName("dateTime")
     val eventDateTime: String = "",
     val province: String = "",
     val canton: String = "",
@@ -30,7 +33,7 @@ data class EveEntity(
         name = name ?: "",
         firstName = firstName ?: "",
         lastName = lastName ?: "",
-        phone = phone ?: 0,
+        phone = phone.toIntOrNull() ?: 0,
         email = email ?: "",
         address = address ?: "",
         institution = institution ?: "",
@@ -51,7 +54,7 @@ fun EveModel.toEntity() = EveEntity(
     name = name ?: "",
     firstName = firstName ?: "",
     lastName = lastName ?: "",
-    phone = phone,
+    phone = phone.toString(),
     email = email ?: "",
     address = address ?: "",
     institution = institution ?: "",

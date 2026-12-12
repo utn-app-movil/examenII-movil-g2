@@ -30,14 +30,19 @@ class EveCrudActivity : AppCompatActivity() {
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
     private lateinit var txtInstitution: EditText
-    private lateinit var txtVenue: EditText
+
+    private lateinit var spnVenue: Spinner
     private lateinit var txtSeatNum: EditText
     private lateinit var spnEventType: Spinner
     private lateinit var txtDateTime: EditText
 
     private val viewModel: EveViewModel by viewModels()
     private var currentId: String? = null
+
+    private var currentRecordId: String = ""
     private var eventTypes = mutableListOf("Teatro", "Cine", "Concierto", "Conferencia")
+
+    private var venues = mutableListOf<String>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,27 +62,38 @@ class EveCrudActivity : AppCompatActivity() {
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
         txtInstitution = findViewById(R.id.txtInstitution)
-        txtVenue = findViewById(R.id.txtVenue)
+        spnVenue = findViewById(R.id.spnVenue)
         txtSeatNum = findViewById(R.id.txtSeatNum)
         spnEventType = findViewById(R.id.spnEventType)
         txtDateTime = findViewById(R.id.txtDateTime)
 
         updateSpinner()
 
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                eventTypes.clear()
-                eventTypes.addAll(fetched)
-                updateSpinner()
-            }
-        }
-
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(1)))
+
+        lifecycleScope.launch {
+            venues.clear()
+            venues.addAll(viewModel.getLocalVenues())
+
+            val adapter = ArrayAdapter(
+                this@EveCrudActivity,
+                android.R.layout.simple_spinner_item,
+                venues
+            )
+
+            adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+            )
+
+            spnVenue.adapter = adapter
+
+            if (!currentId.isNullOrEmpty()) {
+                loadExistingData(currentId!!)
+            } else {
+                txtDateTime.setText(
+                    util.formatDateTime(LocalDateTime.now().plusDays(1))
+                )
+            }
         }
 
 
@@ -92,6 +108,7 @@ class EveCrudActivity : AppCompatActivity() {
     private fun loadExistingData(id: String) {
         lifecycleScope.launch {
             val item = viewModel.getById(id) ?: return@launch
+            currentRecordId = item.recordId
             txtId.setText(item.id)
             txtId.isEnabled = false
             txtName.setText(item.name)
@@ -101,7 +118,10 @@ class EveCrudActivity : AppCompatActivity() {
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
             txtInstitution.setText(item.institution)
-            txtVenue.setText(item.venue)
+            val venuePosition = venues.indexOf(item.venue)
+            if (venuePosition >= 0) {
+                spnVenue.setSelection(venuePosition)
+            }
             txtSeatNum.setText(item.seatNumber)
             val pos = eventTypes.indexOf(item.eventType)
             if (pos >= 0) spnEventType.setSelection(pos)
@@ -118,7 +138,7 @@ class EveCrudActivity : AppCompatActivity() {
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
         val institution = txtInstitution.text.toString().trim()
-        val venue = txtVenue.text.toString().trim()
+        val venue = spnVenue.selectedItem?.toString() ?: ""
         val seat = txtSeatNum.text.toString().trim()
         val eventType = spnEventType.selectedItem?.toString() ?: ""
         val dateTimeStr = txtDateTime.text.toString().trim()
@@ -140,6 +160,7 @@ class EveCrudActivity : AppCompatActivity() {
         }
 
         val model = EveModel(
+            recordId = currentRecordId,
             id = id,
             name = name,
             firstName = firstName,
@@ -166,7 +187,7 @@ class EveCrudActivity : AppCompatActivity() {
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
+        val id = currentRecordId
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
