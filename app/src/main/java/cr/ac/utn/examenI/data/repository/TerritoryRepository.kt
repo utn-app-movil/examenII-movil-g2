@@ -1,6 +1,7 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 
 class TerritoryRepository(

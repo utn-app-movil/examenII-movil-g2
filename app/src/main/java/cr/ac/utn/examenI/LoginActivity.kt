@@ -12,7 +12,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import cr.ac.utn.examenI.data.local.AppDatabase
-import cr.ac.utn.examenI.data.local.UserSessionEntity
+import cr.ac.utn.examenI.data.local.entities.UserSessionEntity
 import cr.ac.utn.examenI.data.remote.ApiClient
 import cr.ac.utn.examenI.data.remote.AuthApiService
 import cr.ac.utn.examenI.data.remote.LoginRequest

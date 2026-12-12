@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class DashRepository(private val dao: DashDao, private val catalogDao: DashCatalogDao, private val api: DashApiService) : IBaseRepository<DashEntity> {
+class DashRepository(
+    private val dao: DashDao,
+    private val catalogDao: DashCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: DashApiService
+) : IBaseRepository<DashEntity> {
     override fun getAllFlow(): Flow<List<DashEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): DashEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {

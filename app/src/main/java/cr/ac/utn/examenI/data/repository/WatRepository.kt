@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class WatRepository(private val dao: WatDao, private val catalogDao: WatCatalogDao, private val api: WatApiService) : IBaseRepository<WatEntity> {
+class WatRepository(
+    private val dao: WatDao,
+    private val catalogDao: WatCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: WatApiService
+) : IBaseRepository<WatEntity> {
     override fun getAllFlow(): Flow<List<WatEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): WatEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {

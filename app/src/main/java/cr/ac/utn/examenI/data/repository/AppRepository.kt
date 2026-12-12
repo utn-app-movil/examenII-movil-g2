@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class AppRepository(private val dao: AppDao, private val catalogDao: AppCatalogDao, private val api: AppApiService) : IBaseRepository<AppEntity> {
+class AppRepository(
+    private val dao: AppDao,
+    private val catalogDao: AppCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: AppApiService
+) : IBaseRepository<AppEntity> {
     override fun getAllFlow(): Flow<List<AppEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): AppEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -43,4 +49,5 @@ class AppRepository(private val dao: AppDao, private val catalogDao: AppCatalogD
         dao.deleteById(id)
         return true
     }
+
 }

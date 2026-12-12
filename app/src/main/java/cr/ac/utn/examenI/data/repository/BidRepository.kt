@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class BidRepository(private val dao: BidDao, private val catalogDao: BidCatalogDao, private val api: BidApiService) : IBaseRepository<BidEntity> {
+class BidRepository(
+    private val dao: BidDao,
+    private val catalogDao: BidCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: BidApiService
+) : IBaseRepository<BidEntity> {
     override fun getAllFlow(): Flow<List<BidEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): BidEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {

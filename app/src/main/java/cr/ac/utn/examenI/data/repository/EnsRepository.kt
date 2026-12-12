@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class EnsRepository(private val dao: EnsDao, private val catalogDao: EnsCatalogDao, private val api: EnsApiService) : IBaseRepository<EnsEntity> {
+class EnsRepository(
+    private val dao: EnsDao,
+    private val catalogDao: EnsCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: EnsApiService
+) : IBaseRepository<EnsEntity> {
     override fun getAllFlow(): Flow<List<EnsEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): EnsEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {

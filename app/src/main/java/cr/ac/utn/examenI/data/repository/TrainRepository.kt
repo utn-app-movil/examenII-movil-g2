@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class TrainRepository(private val dao: TrainDao, private val catalogDao: TrainCatalogDao, private val api: TrainApiService) : IBaseRepository<TrainEntity> {
+class TrainRepository(
+    private val dao: TrainDao,
+    private val catalogDao: TrainCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: TrainApiService
+) : IBaseRepository<TrainEntity> {
     override fun getAllFlow(): Flow<List<TrainEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): TrainEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {

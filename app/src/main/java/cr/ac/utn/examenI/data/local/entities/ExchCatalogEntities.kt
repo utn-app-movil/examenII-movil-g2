@@ -1,0 +1,25 @@
+package cr.ac.utn.examenI.data.local.entities
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "tbl_tasas_cambio")
+data class ExchExchangeRateCatalogEntity(
+    @PrimaryKey val code: String = "",
+    val name: String = "",
+    val rate: Double = 0.0
+)
+
+@Entity(tableName = "tbl_monedas")
+data class ExchCurrencyCatalogEntity(
+    @PrimaryKey val code: String = "",
+    val name: String = "",
+    val symbol: String = "",
+    val dailyLimit: Double = 0.0
+)
+
+@Entity(tableName = "tbl_bancos")
+data class ExchBankCatalogEntity(
+    @PrimaryKey val code: String = "",
+    val name: String = ""
+)

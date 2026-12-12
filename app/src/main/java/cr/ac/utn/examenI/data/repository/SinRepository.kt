@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class SinRepository(private val dao: SinDao, private val catalogDao: SinCatalogDao, private val api: SinApiService) : IBaseRepository<SinEntity> {
+class SinRepository(
+    private val dao: SinDao,
+    private val catalogDao: SinCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: SinApiService
+) : IBaseRepository<SinEntity> {
     override fun getAllFlow(): Flow<List<SinEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): SinEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {

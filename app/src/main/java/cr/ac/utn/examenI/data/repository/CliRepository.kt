@@ -1,11 +1,17 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
+import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class CliRepository(private val dao: CliDao, private val catalogDao: CliCatalogDao, private val api: CliApiService) : IBaseRepository<CliEntity> {
+class CliRepository(
+    private val dao: CliDao,
+    private val catalogDao: CliCatalogDao,
+    private val userSessionDao: UserSessionDao,
+    private val api: CliApiService
+) : IBaseRepository<CliEntity> {
     override fun getAllFlow(): Flow<List<CliEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): CliEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
