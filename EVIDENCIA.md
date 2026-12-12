@@ -10,7 +10,7 @@
   private val repository: IBaseRepository<PayEntity> = RepositoryFactory.getPayRepository(application)
   ```
 - **Nota sobre el import**: El usuario sospechaba del import `cr.ac.utn.examenI.data.local.*`, pero este import es correcto y necesario para acceder a entidades y DAOs de Room; el verdadero error era la falta de inicialización de la propiedad `repository` en el ViewModel.
-- **![PayViewModel](../img.png)**
+- **![PayViewModel](img/img.png)**
 ---
 
 ## 2. Cambios Implementados en el Módulo `Pay`
@@ -22,12 +22,12 @@
   - Incorporación del Spinner (`spnPosition`) para selección de puestos basados en los datos del catálogo local.
   - Campos de entrada para Salario Bruto y Horas Extra.
   - Conexión completa con operaciones CRUD e interacciones de flujo reactivo (`Flow`).
-- **![PayModel](../img_1.png)**
-- **![PayEntitty](../img_2.png)**
-- **![PayCatalogoDao](../img_3.png)**
-- **![PayRepository](../img_4.png)**
-- **![PayCrudActivity](../img_5.png), ![2](../img_6.png), ![3](../img_7.png)**
-- **![PayListActivity](../img_8.png)**
+- **![PayModel](img/img_1.png)**
+- **![PayEntitty](img/img_2.png)**
+- **![PayCatalogoDao](img/img_3.png)**
+- **![PayRepository](img/img_4.png)**
+- **![PayCrudActivity](img/img_5.png), ![2](img/img_6.png), ![3](img/img_7.png)**
+- **![PayListActivity](img/img_8.png)**
 ---
 
 ## 3. Buenas Prácticas Aplicadas
