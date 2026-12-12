@@ -84,6 +84,7 @@ class DashListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, DashCrudActivity::class.java, EXTRA_ID, obj.id)
+        val targetId = if (!obj.id.isNullOrEmpty()) obj.id else (obj as? DashModel)?.recordId ?: ""
+        util.openActivity(this, DashCrudActivity::class.java, EXTRA_ID, targetId)
     }
 }
