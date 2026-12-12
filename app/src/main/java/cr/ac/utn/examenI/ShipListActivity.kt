@@ -76,14 +76,15 @@ class ShipListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.trackingNumber.contains(query, ignoreCase = true) ||
-                        it.status.contains(query, ignoreCase = true)
+                        it.containerNum.contains(query, ignoreCase = true) ||
+                        it.containerType.contains(query, ignoreCase = true)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, ShipCrudActivity::class.java, EXTRA_ID, obj.id)
+        val ship = obj as? ShipModel ?: return
+        util.openActivity(this, ShipCrudActivity::class.java, EXTRA_ID, ship.recordId)
     }
 }

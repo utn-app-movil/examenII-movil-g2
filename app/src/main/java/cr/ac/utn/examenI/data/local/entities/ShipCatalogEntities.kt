@@ -8,11 +8,10 @@ data class ShipContainerTypeCatalogEntity(
     @PrimaryKey val id: String = "",
     val name: String = "",
     val refrigerated: Boolean = false,
-    val minTemp: Int = 0,
-    val maxTemp: Int = 0,
-    val maxWeightKg: Int = 0
+    val minTemp: Double = 0.0,
+    val maxTemp: Double = 0.0,
+    val maxWeightKg: Double = 0.0
 )
-
 @Entity(tableName = "tbl_productos_transporte")
 data class ShipTransportProductCatalogEntity(
     @PrimaryKey val id: String = "",
