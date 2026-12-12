@@ -1,8 +1,8 @@
 package cr.ac.utn.examenI.domain.model
 
 data class MarkModel(
-    val recordId: String = "",
     override val id: String = "",
+    val recordId: String = "",
     override val name: String = "",
     override val firstName: String = "",
     override val lastName: String = "",
@@ -10,13 +10,14 @@ data class MarkModel(
     override val email: String = "",
     override val address: String = "",
     val campaignName: String = "",
-    val targetAudience: String = "",
-    val budget: Double = 0.0,
     val channel: String = "",
+    val budget: Double = 0.0,
+    val actualExpense: Double = 0.0,
+    val active: Boolean = true,
     val startDate: String = "",
     val endDate: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "$campaignName - Canal: $channel (\$$budget)".trim()
+        get() = "$campaignName ($channel)"
 }
