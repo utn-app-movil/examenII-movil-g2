@@ -4,57 +4,55 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import cr.ac.utn.examenI.domain.model.VacModel
 
+
 @Entity(tableName = "tbl_vaccines")
 data class VacEntity(
     @PrimaryKey val recordId: String = "",
     val id: String = "",
-    val name: String = "",
+    val patientName: String = "",
     val firstName: String = "",
-    val lastName: String = "",
-    val phone: Int = 0,
-    val email: String = "",
-    val address: String = "",
+    val lastName: String? = null,
+    val phone: String? = null,
+    val email: String? = null,
+    val address: String? = null,
     val vaccineName: String = "",
-    val doseNumber: Int = 1,
-    val manufacturer: String = "",
-    val batchNumber: String = "",
-    val nextDoseDate: String = "",
-    val applicationDate: String = "",
-    val createdBy: String = ""
+    val appliedDoses: Int = 0,
+    val totalDoses: Int = 0,
+    val nextDoseDate: String? = null,
+    val createdBy: String? = null,
+    val createdAt: String? = null,
+    val updatedBy: String? = null,
+    val updatedAt: String? = null
 ) {
     fun toDomain() = VacModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
-        name = name ?: "",
-        firstName = firstName ?: "",
-        lastName = lastName ?: "",
-        phone = phone ?: 0,
-        email = email ?: "",
-        address = address ?: "",
-        vaccineName = vaccineName ?: "",
-        doseNumber = doseNumber ?: 1,
-        manufacturer = manufacturer ?: "",
-        batchNumber = batchNumber ?: "",
-        nextDoseDate = nextDoseDate ?: "",
-        applicationDate = applicationDate ?: "",
-        createdBy = createdBy ?: ""
+        recordId = recordId,
+        id = id,
+        name = patientName,
+        firstName = firstName,
+        lastName = lastName.orEmpty(),
+        phone = phone.orEmpty().toIntOrNull() ?: 0,
+        email = email.orEmpty(),
+        address = address.orEmpty(),
+        vaccineName = vaccineName,
+        appliedDoses = appliedDoses,
+        totalDoses = totalDoses,
+        nextDoseDate = nextDoseDate.orEmpty(),
+        createdBy = createdBy.orEmpty()
     )
 }
 
 fun VacModel.toEntity() = VacEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
-    id = id ?: "",
-    name = name ?: "",
-    firstName = firstName ?: "",
-    lastName = lastName ?: "",
-    phone = phone,
-    email = email ?: "",
-    address = address ?: "",
-    vaccineName = vaccineName ?: "",
-    doseNumber = doseNumber,
-    manufacturer = manufacturer ?: "",
-    batchNumber = batchNumber ?: "",
-    nextDoseDate = nextDoseDate ?: "",
-    applicationDate = applicationDate ?: "",
-    createdBy = createdBy ?: ""
+    recordId = recordId,
+    id = id,
+    patientName = name,
+    firstName = firstName,
+    lastName = lastName,
+    phone = if (phone > 0) phone.toString() else "",
+    email = email,
+    address = address,
+    vaccineName = vaccineName,
+    appliedDoses = appliedDoses,
+    totalDoses = totalDoses,
+    nextDoseDate = nextDoseDate.ifBlank { null },
+    createdBy = createdBy
 )

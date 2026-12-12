@@ -10,13 +10,13 @@ data class VacModel(
     override val email: String = "",
     override val address: String = "",
     val vaccineName: String = "",
-    val doseNumber: Int = 1,
-    val manufacturer: String = "",
-    val batchNumber: String = "",
+    val appliedDoses: Int = 0,
+    val totalDoses: Int = 0,
     val nextDoseDate: String = "",
-    val applicationDate: String = "",
     val createdBy: String = ""
 ) : Person(id, name, firstName, lastName, phone, email, address) {
     override val fullName: String
-        get() = "$name $firstName - Vacuna: $vaccineName (Dosis #$doseNumber)".trim()
+        get() = listOf(name, firstName, lastName)
+            .filter { it.isNotBlank() }
+            .joinToString(" ") + " - $vaccineName ($appliedDoses/$totalDoses)"
 }

@@ -62,7 +62,7 @@ class VacListActivity : AppCompatActivity(), OnItemClickListener {
         }
     }
 
-    override fun onResume() {
+      override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
             viewModel.fetchCatalog()
@@ -76,14 +76,16 @@ class VacListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.vaccineName.contains(query, ignoreCase = true) ||
-                        it.manufacturer.contains(query, ignoreCase = true)
+                        it.id.contains(query, ignoreCase = true) ||
+                        it.vaccineName.contains(query, ignoreCase = true)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)
     }
 
+
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, VacCrudActivity::class.java, EXTRA_ID, obj.id)
+        val recordId = (obj as? VacModel)?.recordId ?: return
+        util.openActivity(this, VacCrudActivity::class.java, EXTRA_ID, recordId)
     }
 }
