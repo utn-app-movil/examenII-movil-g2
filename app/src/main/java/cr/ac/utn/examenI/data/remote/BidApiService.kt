@@ -6,14 +6,24 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface BidApiService {
-
+    @GET("api/bids/catalog")
     suspend fun getCatalog(): Response<ApiResponse<BidCatalogDto>>
 
+    @GET("api/bids")
     suspend fun getAll(): Response<ApiResponse<List<BidEntity>>>
 
-    suspend fun create( item: BidEntity): Response<ApiResponse<BidEntity>>
+    @GET("api/bids/{recordId}")
+    suspend fun getById(@Path("recordId") recordId: String): Response<ApiResponse<BidEntity>>
 
-    suspend fun update( id: String,  item: BidEntity): Response<ApiResponse<BidEntity>>
+    @POST("api/bids")
+    suspend fun create(@Body item: BidEntity): Response<ApiResponse<BidEntity>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @PUT("api/bids/{recordId}")
+    suspend fun update(
+        @Path("recordId") recordId: String,
+        @Body item: BidEntity
+    ): Response<ApiResponse<BidEntity>>
+
+    @DELETE("api/bids/{recordId}")
+    suspend fun delete(@Path("recordId") recordId: String): Response<ApiResponse<Any>>
 }

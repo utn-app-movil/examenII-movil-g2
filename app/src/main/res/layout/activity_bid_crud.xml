@@ -28,7 +28,7 @@
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Codigo de Articulo:" android:layout_marginTop="8dp"/>
         <Spinner android:id="@+id/spnArticleCode" android:layout_width="match_parent" android:layout_height="wrap_content" />
-
+        <TextView android:id="@+id/bidTxtArticleInfo" android:layout_width="match_parent" android:layout_height="wrap_content" />
         <EditText android:id="@+id/txtDescription" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Descripcion" />
         <EditText android:id="@+id/txtBidAmount" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Monto Oferta" android:inputType="numberDecimal" />
 
