@@ -1,6 +1,6 @@
 package cr.ac.utn.examenI.data.remote
 
-import cr.ac.utn.examenI.data.local.entities.NotifEntity
+import cr.ac.utn.examenI.data.local.NotifEntity
 import cr.ac.utn.examenI.data.remote.catalog.*
 import retrofit2.Response
 import retrofit2.http.*

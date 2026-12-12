@@ -1,7 +1,5 @@
 package cr.ac.utn.examenI.data.local
 
-import cr.ac.utn.examenI.data.local.entities.*
-
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert

@@ -1,17 +1,11 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class PayRepository(
-    private val dao: PayDao,
-    private val catalogDao: PayCatalogDao,
-    private val userSessionDao: UserSessionDao,
-    private val api: PayApiService
-) : IBaseRepository<PayEntity> {
+class PayRepository(private val dao: PayDao, private val catalogDao: MasterCatalogDao, private val api: PayApiService) : IBaseRepository<PayEntity> {
     override fun getAllFlow(): Flow<List<PayEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): PayEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -19,10 +13,11 @@ class PayRepository(
             val response = api.getCatalog()
             val list = response.body()?.data?.positions?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "PAY_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return catalogDao.getByCategory("PAY_CATALOG").map { it.code }
     }
     override suspend fun syncList() {
         try {

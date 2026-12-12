@@ -3,7 +3,6 @@ package cr.ac.utn.examenI.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.repository.IBaseRepository
 
 import cr.ac.utn.examenI.domain.model.LibModel

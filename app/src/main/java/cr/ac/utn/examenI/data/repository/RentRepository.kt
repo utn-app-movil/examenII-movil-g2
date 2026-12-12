@@ -1,17 +1,11 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class RentRepository(
-    private val dao: RentDao,
-    private val catalogDao: RentCatalogDao,
-    private val userSessionDao: UserSessionDao,
-    private val api: RentApiService
-) : IBaseRepository<RentEntity> {
+class RentRepository(private val dao: RentDao, private val catalogDao: MasterCatalogDao, private val api: RentApiService) : IBaseRepository<RentEntity> {
     override fun getAllFlow(): Flow<List<RentEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): RentEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -19,10 +13,11 @@ class RentRepository(
             val response = api.getCatalog()
             val list = response.body()?.data?.properties?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "RENT_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return catalogDao.getByCategory("RENT_CATALOG").map { it.code }
     }
     override suspend fun syncList() {
         try {

@@ -1,17 +1,11 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class PhaRepository(
-    private val dao: PhaDao,
-    private val catalogDao: PhaCatalogDao,
-    private val userSessionDao: UserSessionDao,
-    private val api: PhaApiService
-) : IBaseRepository<PhaEntity> {
+class PhaRepository(private val dao: PhaDao, private val catalogDao: MasterCatalogDao, private val api: PhaApiService) : IBaseRepository<PhaEntity> {
     override fun getAllFlow(): Flow<List<PhaEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): PhaEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -19,10 +13,11 @@ class PhaRepository(
             val response = api.getCatalog()
             val list = response.body()?.data?.medicationTypes?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "PHA_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return catalogDao.getByCategory("PHA_CATALOG").map { it.code }
     }
     override suspend fun syncList() {
         try {
