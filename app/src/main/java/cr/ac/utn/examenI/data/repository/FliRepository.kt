@@ -52,8 +52,8 @@ class FliRepository(
         return emptyList()
     }
 
-    //Expose airports FLow
-    fun getAirportsFLow(): Flow<List<FliAirportCatalogEntity>> = catalogDao.getAirportsFlow()
+    // Expose airports Flow
+    fun getAirportsFlow(): Flow<List<FliAirportCatalogEntity>> = catalogDao.getAirportsFlow()
 
     //Expose airlines Flow
     fun getAirlinesFlow(): Flow<List<FliAirlineCatalogEntity>> = catalogDao.getAirlinesFlow()

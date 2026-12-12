@@ -18,7 +18,7 @@ class FliViewModel(application: Application) : AndroidViewModel(application), IB
     val repository: IBaseRepository<FliEntity> = fliRepo
 
     override val itemsFlow: Flow<List<FliModel>> = repository.getAllFlow().map { list -> list.map { it.toDomain() } }
-    val airportsFlow: Flow<List<FliAirportCatalogEntity>> = fliRepo.getAirportsFLow()
+    val airportsFlow: Flow<List<FliAirportCatalogEntity>> = fliRepo.getAirportsFlow()
     val airlinesFlow: Flow<List<FliAirlineCatalogEntity>> = fliRepo.getAirlinesFlow()
     override suspend fun getById(id: String): FliModel? = repository.getById(id)?.toDomain()
     override suspend fun fetchCatalog(): List<String> = repository.fetchCatalog()
