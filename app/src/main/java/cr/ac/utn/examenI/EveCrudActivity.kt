@@ -70,10 +70,30 @@ class EveCrudActivity : AppCompatActivity() {
         updateSpinner()
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(1)))
+
+        lifecycleScope.launch {
+            venues.clear()
+            venues.addAll(viewModel.getLocalVenues())
+
+            val adapter = ArrayAdapter(
+                this@EveCrudActivity,
+                android.R.layout.simple_spinner_item,
+                venues
+            )
+
+            adapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+            )
+
+            spnVenue.adapter = adapter
+
+            if (!currentId.isNullOrEmpty()) {
+                loadExistingData(currentId!!)
+            } else {
+                txtDateTime.setText(
+                    util.formatDateTime(LocalDateTime.now().plusDays(1))
+                )
+            }
         }
 
 

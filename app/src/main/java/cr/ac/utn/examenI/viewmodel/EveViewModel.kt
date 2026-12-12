@@ -12,6 +12,7 @@ import cr.ac.utn.examenI.domain.model.EveModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+
 class EveViewModel(application: Application) : AndroidViewModel(application), IBaseViewModel<EveModel> {
     private val repository =
         RepositoryFactory.getEveRepository(application) as EveRepository
