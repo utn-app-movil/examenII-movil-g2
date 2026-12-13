@@ -2,6 +2,7 @@ package cr.ac.utn.examenI.data.local.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import cr.ac.utn.examenI.domain.model.ExchModel
 
 @Entity(tableName = "tbl_exchanges")
@@ -19,42 +20,43 @@ data class ExchEntity(
     val currencyType: String = "",
     val bank: String = "",
     val totalAmountToPay: Double = 0.0,
+    @SerializedName(value = "dateTime", alternate = ["exchangeDateTime"])
     val exchangeDateTime: String = "",
     val createdBy: String = ""
 ) {
     fun toDomain() = ExchModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
-        name = name ?: "",
-        firstName = firstName ?: "",
-        lastName = lastName ?: "",
-        phone = phone ?: 0,
-        email = email ?: "",
-        address = address ?: "",
-        exchangeRate = exchangeRate ?: 0.0,
-        amountToExchange = amountToExchange ?: 0.0,
-        currencyType = currencyType ?: "",
-        bank = bank ?: "",
-        totalAmountToPay = totalAmountToPay ?: 0.0,
-        exchangeDateTime = exchangeDateTime ?: "",
-        createdBy = createdBy ?: ""
+        recordId = if (recordId.isNotEmpty()) recordId else id,
+        id = id,
+        name = name,
+        firstName = firstName,
+        lastName = lastName,
+        phone = phone,
+        email = email,
+        address = address,
+        exchangeRate = exchangeRate,
+        amountToExchange = amountToExchange,
+        currencyType = currencyType,
+        bank = bank,
+        totalAmountToPay = totalAmountToPay,
+        exchangeDateTime = exchangeDateTime,
+        createdBy = createdBy
     )
 }
 
 fun ExchModel.toEntity() = ExchEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
-    id = id ?: "",
-    name = name ?: "",
-    firstName = firstName ?: "",
-    lastName = lastName ?: "",
+    recordId = if (recordId.isNotEmpty()) recordId else id,
+    id = id,
+    name = name,
+    firstName = firstName,
+    lastName = lastName,
     phone = phone,
-    email = email ?: "",
-    address = address ?: "",
+    email = email,
+    address = address,
     exchangeRate = exchangeRate,
     amountToExchange = amountToExchange,
-    currencyType = currencyType ?: "",
-    bank = bank ?: "",
+    currencyType = currencyType,
+    bank = bank,
     totalAmountToPay = totalAmountToPay,
-    exchangeDateTime = exchangeDateTime ?: "",
-    createdBy = createdBy ?: ""
+    exchangeDateTime = exchangeDateTime,
+    createdBy = createdBy
 )
