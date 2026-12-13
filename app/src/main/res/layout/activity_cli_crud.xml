@@ -28,9 +28,12 @@
 
         <EditText android:id="@+id/txtCompanyName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre Empresa" />
         <EditText android:id="@+id/txtCorporateId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula Juridica (Unica)" />
-        <EditText android:id="@+id/txtProvince" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Provincia" />
-        <EditText android:id="@+id/txtCanton" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Canton" />
-        <EditText android:id="@+id/txtDistrict" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Distrito" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Provincia:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnProvince" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Canton:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnCanton" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Distrito:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnDistrict" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Servicios:" android:layout_marginTop="8dp"/>
         <CheckBox android:id="@+id/chkConsulting" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Consultoria" />
