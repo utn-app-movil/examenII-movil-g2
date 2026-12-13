@@ -11,7 +11,7 @@
 * **Archivo afectado:** `MedViewModel.kt`
 * **Solución:** Se modificó el constructor de `MedViewModel` para recibir e inicializar el repositorio directamente como `private val repository: MedRepository`, garantizando que siempre esté disponible antes de declarar e inicializar `itemsFlow`.
 
-![Error_01](images/Error_01.png)
+![Error_01](Images/Error_01.png)
 
 ---
 
@@ -20,7 +20,7 @@
 * **Archivo afectado:** `MedViewModel.kt`
 * **Solución:** Eliminar la línea de importación incorrecta de `toDomain` dentro de la clase.
 
-![Error_02](images/Error_02.png)
+![Error_02](Images/Error_02.png)
 ---
 
 ### 3. Referencias a recursos de texto (`R.string`) inexistentes
@@ -28,4 +28,4 @@
 * **Archivo afectado:** `MedValidator.kt`
 * **Solución:** Se cambió el tipo de retorno de la función `validate(model: MedModel)` de `Map<MedField, Int>` a `Map<MedField, String>` para devolver directamente los mensajes de error en formato de texto.
 
-![Error_03](images/Error_03.png)
+![Error_03](Images/Error_03.png)
