@@ -53,4 +53,34 @@
     <string name="recy_title">Reciclaje</string>
     <string name="template_title">Plantilla</string>
     <string name="text_add_new">Agregar Nuevo</string>
+
+     <string name="exch_hint_id">Cédula</string>
+    <string name="exch_hint_name">Nombre</string>
+    <string name="exch_hint_first_name">Primer apellido</string>
+    <string name="exch_hint_last_name">Segundo apellido</string>
+    <string name="exch_hint_phone">Teléfono (8 dígitos)</string>
+    <string name="exch_hint_email">Correo electrónico</string>
+    <string name="exch_hint_address">Dirección</string>
+    <string name="exch_hint_exchange_rate">Tipo de cambio (colones por unidad)</string>
+    <string name="exch_hint_amount">Monto a cambiar</string>
+    <string name="exch_hint_total">Monto a pagar (colones)</string>
+    <string name="exch_hint_date_time">Fecha y hora (no mayor a la actual)</string>
+    <string name="exch_hint_search">Buscar…</string>
+    <string name="exch_label_currency">Moneda</string>
+    <string name="exch_label_bank">Banco</string>
+    <string name="exch_processing">Procesando…</string>
+
+    <string name="exch_error_required">Este campo es obligatorio.</string>
+    <string name="exch_error_id_format">La cédula debe tener entre 9 y 12 dígitos.</string>
+    <string name="exch_error_phone_format">El teléfono debe tener 8 dígitos.</string>
+    <string name="exch_error_email_format">El correo electrónico no es válido.</string>
+    <string name="exch_error_too_long">El texto supera el largo permitido.</string>
+    <string name="exch_error_amount">El monto debe ser mayor a cero.</string>
+    <string name="exch_error_date_format">La fecha y hora no son válidas.</string>
+    <string name="exch_error_date_future">La fecha y hora no pueden ser mayores a la actual.</string>
+    <string name="exch_error_currency_not_allowed">Debe elegir una moneda distinta al colón.</string>
+    <string name="exch_error_daily_limit">La suma del día para esta moneda supera el límite diario.</string>
+    <string name="exch_error_network">No hay conexión con el servidor. Intente de nuevo.</string>
+    <string name="exch_error_no_session">No hay una sesión activa. Inicie sesión de nuevo.</string>
+    <string name="exch_error_sync">No se pudo sincronizar la información.</string>
 </resources>
