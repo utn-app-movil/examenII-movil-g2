@@ -1,17 +1,11 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class LicRepository(
-    private val dao: LicDao,
-    private val catalogDao: LicCatalogDao,
-    private val userSessionDao: UserSessionDao,
-    private val api: LicApiService
-) : IBaseRepository<LicEntity> {
+class LicRepository(private val dao: LicDao, private val catalogDao: MasterCatalogDao, private val api: LicApiService) : IBaseRepository<LicEntity> {
     override fun getAllFlow(): Flow<List<LicEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): LicEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -19,10 +13,11 @@ class LicRepository(
             val response = api.getCatalog()
             val list = response.body()?.data?.licenseTypes?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "LIC_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return catalogDao.getByCategory("LIC_CATALOG").map { it.code }
     }
     override suspend fun syncList() {
         try {

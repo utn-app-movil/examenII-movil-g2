@@ -1,17 +1,11 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class ShipRepository(
-    private val dao: ShipDao,
-    private val catalogDao: ShipCatalogDao,
-    private val userSessionDao: UserSessionDao,
-    private val api: ShipApiService
-) : IBaseRepository<ShipEntity> {
+class ShipRepository(private val dao: ShipDao, private val catalogDao: MasterCatalogDao, private val api: ShipApiService) : IBaseRepository<ShipEntity> {
     override fun getAllFlow(): Flow<List<ShipEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): ShipEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -19,10 +13,11 @@ class ShipRepository(
             val response = api.getCatalog()
             val list = response.body()?.data?.containerTypes?.map { it.name } ?: emptyList()
             if (list.isNotEmpty()) {
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "SHIP_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return catalogDao.getByCategory("SHIP_CATALOG").map { it.code }
     }
     override suspend fun syncList() {
         try {

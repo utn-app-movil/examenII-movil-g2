@@ -20,32 +20,32 @@ data class AppEntity(
     val createdBy: String = ""
 ) {
     fun toDomain() = AppModel(
-        recordId = recordId ?: id ?: "",
-        id = id ?: recordId ?: "",
-        name = name ?: "",
-        firstName = firstName ?: "",
-        lastName = lastName ?: "",
-        phone = phone ?: 0,
-        email = email ?: "",
-        address = address ?: "",
-        doctorName = doctorName ?: "",
-        specialty = specialty ?: "",
-        appointmentDateTime = appointmentDateTime ?: "",
-        createdBy = createdBy ?: ""
+        recordId = recordId,
+        id = id,
+        name = name,
+        firstName = firstName,
+        lastName = lastName,
+        contactPhone = phone.toString(),
+        email = email,
+        address = address,
+        doctorName = doctorName,
+        specialty = specialty,
+        appointmentDateTime = appointmentDateTime,
+        createdBy = createdBy
     )
 }
 
 fun AppModel.toEntity() = AppEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
-    id = id ?: "",
-    name = name ?: "",
-    firstName = firstName ?: "",
-    lastName = lastName ?: "",
-    phone = phone,
-    email = email ?: "",
-    address = address ?: "",
-    doctorName = doctorName ?: "",
-    specialty = specialty ?: "",
-    appointmentDateTime = appointmentDateTime ?: "",
-    createdBy = createdBy ?: ""
+    recordId = if (recordId.isNotEmpty()) recordId else id,
+    id = id,
+    name = name,
+    firstName = firstName,
+    lastName = lastName,
+    phone = contactPhone.toIntOrNull() ?: 0,
+    email = email,
+    address = address,
+    doctorName = doctorName,
+    specialty = specialty,
+    appointmentDateTime = appointmentDateTime,
+    createdBy = createdBy
 )

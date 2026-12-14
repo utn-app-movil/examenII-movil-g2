@@ -1,0 +1,30 @@
+Verificación de navegación
+
+Se detectó que los botones de navegación se configuran antes de finalizar la consulta de sesión, lo que puede generar problemas de acceso.
+
+Posible solución: esperar la confirmación de la sesión antes de habilitar la navegación.
+
+
+Validación de formularios
+
+En AppCrudActivity se encontraron controles insuficientes para comprobar los datos ingresados, lo que podría permitir registros incompletos o incorrectos.
+
+Posible solución: reforzar las validaciones de campos obligatorios y formatos de entrada.
+
+Seguridad de la información local
+
+En AppDatabase se utiliza fallbackToDestructiveMigration(), lo que representa un riesgo de pérdida de datos durante las actualizaciones de la base de datos.
+
+Posible solución: establecer migraciones que conserven la información existente.
+
+Revisa los hallazgos con el código fuente para evitar reportar errores que no se reproduzcan en la aplicación.
+
+Sincronización de catálogos
+
+Se identificó un posible fallo en la carga de especialidades y doctores dentro de AppRepository, debido a que ambas listas se procesan mediante una misma expresión.
+
+Posible solución: separar la recuperación y el almacenamiento de cada catálogo.
+
+
+se puede ver el funcionamiento de la aplicacion en los pantallasos 
+de su guardado ingreso guardado y verifica si son duplicados listado de citas 

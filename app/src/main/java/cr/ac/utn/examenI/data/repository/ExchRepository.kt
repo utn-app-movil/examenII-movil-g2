@@ -1,17 +1,11 @@
 package cr.ac.utn.examenI.data.repository
 
 import cr.ac.utn.examenI.data.local.*
-import cr.ac.utn.examenI.data.local.entities.*
 import cr.ac.utn.examenI.data.remote.*
 import cr.ac.utn.examenI.data.remote.catalog.*
 import kotlinx.coroutines.flow.Flow
 
-class ExchRepository(
-    private val dao: ExchDao,
-    private val catalogDao: ExchCatalogDao,
-    private val userSessionDao: UserSessionDao,
-    private val api: ExchApiService
-) : IBaseRepository<ExchEntity> {
+class ExchRepository(private val dao: ExchDao, private val catalogDao: MasterCatalogDao, private val api: ExchApiService) : IBaseRepository<ExchEntity> {
     override fun getAllFlow(): Flow<List<ExchEntity>> = dao.getAllFlow()
     override suspend fun getById(id: String): ExchEntity? = dao.getById(id)
     override suspend fun fetchCatalog(): List<String> {
@@ -19,10 +13,11 @@ class ExchRepository(
             val response = api.getCatalog()
             val list = response.body()?.data?.currencies?.map { it.code } ?: emptyList()
             if (list.isNotEmpty()) {
+                catalogDao.upsertAll(list.map { MasterCatalogEntity(code = it, category = "EXCH_CATALOG", description = it) })
                 return list
             }
         } catch (e: Exception) { e.printStackTrace() }
-        return emptyList()
+        return catalogDao.getByCategory("EXCH_CATALOG").map { it.code }
     }
     override suspend fun syncList() {
         try {
