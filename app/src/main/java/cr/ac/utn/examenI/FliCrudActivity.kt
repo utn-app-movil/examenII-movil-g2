@@ -61,14 +61,8 @@ class FliCrudActivity : AppCompatActivity() {
         txtFlightNum = findViewById(R.id.txtFlightNum)
         txtDateTime = findViewById(R.id.txtDateTime)
 
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, countries)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnOriginCountry.adapter = adapter
-        spnDestCountry.adapter = adapter
-
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
+        setupSpinners()
+        observeCatalogFromRoom()
 
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
@@ -76,8 +70,28 @@ class FliCrudActivity : AppCompatActivity() {
         } else {
             txtDateTime.setText(util.formatDateTime(LocalDateTime.now().plusDays(2)))
         }
-
-
+    }
+    private fun setupSpinners() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, countries)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spnOriginCountry.adapter = adapter
+        spnDestCountry.adapter = adapter
+    }
+    private fun observeCatalogFromRoom() {
+        lifecycleScope.launch {
+            viewModel.airportsFlow.collect { airports ->
+                if (airports.isNotEmpty()) {
+                    // Catalog data from Room DB is collected and observed here
+                }
+            }
+        }
+        lifecycleScope.launch {
+            viewModel.airlinesFlow.collect { airlines ->
+                if (airlines.isNotEmpty()) {
+                    // Airline catalog data from Room DB is collected here
+                }
+            }
+        }
     }
 
     private fun loadExistingData(id: String) {
