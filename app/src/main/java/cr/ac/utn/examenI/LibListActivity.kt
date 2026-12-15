@@ -76,7 +76,7 @@ class LibListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.reservedBooks.contains(query, ignoreCase = true) ||
+                        it.reservedBooks.any { book -> book.contains(query, ignoreCase = true) } ||
                         it.branch.contains(query, ignoreCase = true)
             }
         }

@@ -22,7 +22,7 @@
         <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
         <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
         <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
+        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="phone" />
         <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
         <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
 
@@ -31,7 +31,8 @@
         <CheckBox android:id="@+id/chkBook2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cien Años de Soledad" />
         <CheckBox android:id="@+id/chkBook3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="El Principito" />
 
-        <EditText android:id="@+id/txtBranch" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Sede / Sucursal" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Sede / Sucursal:" android:layout_marginTop="8dp"/>
+        <Spinner android:id="@+id/spnBranch" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha Reserva (yyyy-MM-dd HH:mm):" android:layout_marginTop="8dp"/>
         <EditText android:id="@+id/txtResDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2025-01-10 10:00" />

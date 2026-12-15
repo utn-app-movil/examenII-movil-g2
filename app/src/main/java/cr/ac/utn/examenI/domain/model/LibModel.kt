@@ -3,18 +3,18 @@ package cr.ac.utn.examenI.domain.model
 data class LibModel(
     val recordId: String = "",
     override val id: String = "",
-    override val name: String = "",
-    override val firstName: String = "",
-    override val lastName: String = "",
-    override val phone: Int = 0,
-    override val email: String = "",
-    override val address: String = "",
-    val reservedBooks: String = "",
+    val name: String = "",
+    val firstName: String = "",
+    val lastName: String = "",
+    val phone: String = "",
+    val email: String = "",
+    val address: String = "",
+    val reservedBooks: List<String> = emptyList(),
     val branch: String = "",
-    val reservationDateTime: String = "",
-    val returnDateTime: String = "",
+    val resDate: String = "",
+    val retDate: String = "",
     val createdBy: String = ""
-) : Person(id, name, firstName, lastName, phone, email, address) {
+) : Identifier(id) {
     override val fullName: String
-        get() = "$name $firstName $lastName - Libros: $reservedBooks ($branch)".trim()
+        get() = "$name $firstName $lastName - Libros: ${reservedBooks.joinToString(", ")} ($branch)".trim()
 }
