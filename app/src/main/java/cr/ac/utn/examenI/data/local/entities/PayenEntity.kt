@@ -11,14 +11,13 @@ data class PayenEntity(
     val name: String = "",
     val firstName: String = "",
     val lastName: String = "",
-    val phone: Int = 0,
+    val phone: String = "",
     val email: String = "",
     val address: String = "",
     val policyNumber: String = "",
-    val amountPaid: Double = 0.0,
-    val paymentMethod: String = "",
-    val referenceNum: String = "",
-    val paymentDate: String = "",
+    val premium: Double = 0.0,
+    val insurer: String = "",
+    val coverage: Double = 0.0,
     val createdBy: String = ""
 ) {
     fun toDomain() = PayenModel(
@@ -27,31 +26,29 @@ data class PayenEntity(
         name = name ?: "",
         firstName = firstName ?: "",
         lastName = lastName ?: "",
-        phone = phone ?: 0,
+        phone = phone?.toIntOrNull() ?: 0,
         email = email ?: "",
         address = address ?: "",
         policyNumber = policyNumber ?: "",
-        amountPaid = amountPaid ?: 0.0,
-        paymentMethod = paymentMethod ?: "",
-        referenceNum = referenceNum ?: "",
-        paymentDate = paymentDate ?: "",
+        premium = premium ?: 0.0,
+        insurer = insurer ?: "",
+        coverage = coverage ?: 0.0,
         createdBy = createdBy ?: ""
     )
 }
 
 fun PayenModel.toEntity() = PayenEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
+    recordId = recordId,
     id = id ?: "",
     name = name ?: "",
     firstName = firstName ?: "",
     lastName = lastName ?: "",
-    phone = phone,
+    phone = phone.toString(),
     email = email ?: "",
     address = address ?: "",
     policyNumber = policyNumber ?: "",
-    amountPaid = amountPaid,
-    paymentMethod = paymentMethod ?: "",
-    referenceNum = referenceNum ?: "",
-    paymentDate = paymentDate ?: "",
+    premium = premium,
+    insurer = insurer ?: "",
+    coverage = coverage,
     createdBy = createdBy ?: ""
 )

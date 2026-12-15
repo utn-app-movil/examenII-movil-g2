@@ -3,7 +3,8 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -12,12 +13,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import cr.ac.utn.examenI.data.local.entities.PayenInsurerCatalogEntity
 import cr.ac.utn.examenI.domain.model.PayenModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.PayenViewModel
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 
 class PayenCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -27,9 +28,11 @@ class PayenCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var txtSpecialty: EditText
-    private lateinit var txtApptCost: EditText
-    private lateinit var txtApptDate: EditText
+    private lateinit var txtPolicyNum: EditText
+    private lateinit var txtPremium: EditText
+    private lateinit var txtCoverage: EditText
+    private lateinit var spnInsurer: Spinner
+    private var insurers = emptyList<PayenInsurerCatalogEntity>()
 
     private val viewModel: PayenViewModel by viewModels()
     private var currentId: String? = null
@@ -51,39 +54,37 @@ class PayenCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
-        txtSpecialty = findViewById(R.id.txtSpecialty)
-        txtApptCost = findViewById(R.id.txtApptCost)
-        txtApptDate = findViewById(R.id.txtApptDate)
-
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
+        txtPolicyNum = findViewById(R.id.txtPolicyNum)
+        txtPremium = findViewById(R.id.txtPremium)
+        txtCoverage = findViewById(R.id.txtCoverage)
+        spnInsurer = findViewById(R.id.spnInsurer)
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtApptDate.setText(util.formatDateTime(LocalDateTime.now()))
+        lifecycleScope.launch {
+            viewModel.fetchCatalog()
+            insurers = viewModel.getInsurers()
+            val adapter = ArrayAdapter(this@PayenCrudActivity, android.R.layout.simple_spinner_item, insurers.map { it.name })
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            spnInsurer.adapter = adapter
+            if (!currentId.isNullOrEmpty()) loadExistingData(currentId!!)
         }
-
-
     }
 
-    private fun loadExistingData(id: String) {
-        lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            txtSpecialty.setText(item.policyNumber)
-            txtApptCost.setText(item.amountPaid.toString())
-            txtApptDate.setText(item.paymentDate)
-        }
+    private suspend fun loadExistingData(id: String) {
+        val item = viewModel.getById(id) ?: return
+        txtId.setText(item.id)
+        txtId.isEnabled = false
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+        txtPolicyNum.setText(item.policyNumber)
+        txtPremium.setText(item.premium.toString())
+        txtCoverage.setText(item.coverage.toString())
+        val pos = insurers.indexOfFirst { it.code.equals(item.insurer, ignoreCase = true) }
+        if (pos >= 0) spnInsurer.setSelection(pos) else spnInsurer.setSelection(-1)
     }
 
     private fun doSave() {
@@ -94,16 +95,18 @@ class PayenCrudActivity : AppCompatActivity() {
         val phone = txtPhone.text.toString().toIntOrNull() ?: 0
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val policyNum = txtSpecialty.text.toString().trim()
-        val amount = txtApptCost.text.toString().toDoubleOrNull() ?: 0.0
-        val paymentDate = txtApptDate.text.toString().trim()
+        val policyNum = txtPolicyNum.text.toString().trim()
+        val amount = txtPremium.text.toString().toDoubleOrNull() ?: 0.0
+        val coverage = txtCoverage.text.toString().toDoubleOrNull() ?: 0.0
+        val insurer = insurers.getOrNull(spnInsurer.selectedItemPosition)?.code ?: ""
 
-        if (id.isEmpty() || name.isEmpty() || policyNum.isEmpty()) {
+        if (id.isEmpty() || name.isEmpty() || policyNum.isEmpty() || insurer.isEmpty() || amount <= 0 || coverage <= 0 || !amount.isFinite() || !coverage.isFinite()) {
             Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
             return
         }
 
         val model = PayenModel(
+            recordId = currentId ?: "",
             id = id,
             name = name,
             firstName = firstName,
@@ -112,13 +115,17 @@ class PayenCrudActivity : AppCompatActivity() {
             email = email,
             address = address,
             policyNumber = policyNum,
-            amountPaid = amount,
-            paymentMethod = "TARJETA",
-            referenceNum = "REF-${System.currentTimeMillis() % 10000}",
-            paymentDate = paymentDate
+            premium = amount,
+            insurer = insurer,
+            coverage = coverage
         )
 
         lifecycleScope.launch {
+            val base = viewModel.getBaseCoverage(insurer)
+            if (base == null || amount < base.minPremium || coverage < base.minCoverage) {
+                Toast.makeText(this@PayenCrudActivity, "Verifique la prima y cobertura base de la aseguradora.", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             val success = viewModel.save(model, currentId.isNullOrEmpty())
             if (success) {
                 Toast.makeText(this@PayenCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
@@ -130,7 +137,7 @@ class PayenCrudActivity : AppCompatActivity() {
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
+        val id = currentId ?: return
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
