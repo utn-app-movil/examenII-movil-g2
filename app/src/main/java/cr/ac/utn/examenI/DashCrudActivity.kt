@@ -17,6 +17,11 @@ import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.DashViewModel
 import kotlinx.coroutines.launch
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import android.widget.TextView
+import cr.ac.utn.examenI.data.local.AppDatabase
+import kotlinx.coroutines.flow.firstOrNull
 
 class DashCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -26,9 +31,11 @@ class DashCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
+    private lateinit var dashSpnContributionType: Spinner
     private lateinit var txtContributionsTotal: EditText
     private lateinit var txtMonth: EditText
     private lateinit var txtYear: EditText
+    private lateinit var dashLblActiveFiscalYear: TextView
 
     private val viewModel: DashViewModel by viewModels()
     private var currentId: String? = null
@@ -50,20 +57,33 @@ class DashCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
+        dashSpnContributionType = findViewById(R.id.dash_spnContributionType)
         txtContributionsTotal = findViewById(R.id.txtContributionsTotal)
         txtMonth = findViewById(R.id.txtMonth)
         txtYear = findViewById(R.id.txtYear)
+        dashLblActiveFiscalYear = findViewById(R.id.dash_lblActiveFiscalYear)
 
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
+            val catalogList = viewModel.fetchCatalog()
+            if (catalogList.isNotEmpty()) {
+                val adapter = ArrayAdapter(this@DashCrudActivity, android.R.layout.simple_spinner_item, catalogList)
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                dashSpnContributionType.adapter = adapter
+            }
+            val db = AppDatabase.getInstance(application)
+            val activeYearEntity = db.dashCatalogDao().getActiveFiscalYear()
+            if (activeYearEntity != null) {
+                dashLblActiveFiscalYear.text = "Año Fiscal Activo: ${activeYearEntity.year}"
+                if (txtYear.text.isEmpty()) {
+                    txtYear.setText(activeYearEntity.year.toString())
+                }
+            }
         }
 
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
             loadExistingData(currentId!!)
         }
-
-
     }
 
     private fun loadExistingData(id: String) {
@@ -109,21 +129,33 @@ class DashCrudActivity : AppCompatActivity() {
             Toast.makeText(this, "El total de contribuciones no puede ser negativo.", Toast.LENGTH_SHORT).show()
             return
         }
-
-        val model = DashModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
-            email = email,
-            address = address,
-            contributionsTotal = total,
-            month = monthVal,
-            year = yearVal
-        )
-
         lifecycleScope.launch {
+            val allItems = viewModel.itemsFlow.firstOrNull() ?: emptyList()
+            val duplicateExists = allItems.any { item ->
+                item.id.equals(id, ignoreCase = true) &&
+                        item.month == monthVal &&
+                        item.year == yearVal &&
+                        (currentId.isNullOrEmpty() || (item.recordId != currentId && item.id != currentId))
+            }
+
+            if (duplicateExists) {
+                Toast.makeText(this@DashCrudActivity, "No se permite registrar a la misma persona en el mismo mes y año.", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            val model = DashModel(
+                recordId = currentId ?: "",
+                id = id,
+                name = name,
+                firstName = firstName,
+                lastName = lastName,
+                phone = phone,
+                email = email,
+                address = address,
+                contributionsTotal = total,
+                month = monthVal,
+                year = yearVal
+            )
+
             val success = viewModel.save(model, currentId.isNullOrEmpty())
             if (success) {
                 Toast.makeText(this@DashCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
@@ -139,7 +171,8 @@ class DashCrudActivity : AppCompatActivity() {
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
-                val success = viewModel.delete(id)
+                val targetId = currentId ?: id
+                val success = viewModel.delete(targetId)
                 if (success) {
                     Toast.makeText(this@DashCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
                     finish()
