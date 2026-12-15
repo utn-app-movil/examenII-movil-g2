@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
+    android:id="@+id/exch_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="16dp">
@@ -13,33 +13,134 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingBottom="12dp"
             android:text="@string/exch_title"
             android:textSize="20sp"
-            android:textStyle="bold"
-            android:paddingBottom="12dp" />
+            android:textStyle="bold" />
 
-        <EditText android:id="@+id/txtId" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Cedula / ID" />
-        <EditText android:id="@+id/txtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre" />
-        <EditText android:id="@+id/txtFirstName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Primer Apellido" />
-        <EditText android:id="@+id/txtLastName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Segundo Apellido" />
-        <EditText android:id="@+id/txtPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Telefono" android:inputType="number" />
-        <EditText android:id="@+id/txtEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/txtAddress" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Direccion" />
+        <EditText
+            android:id="@+id/exch_txtId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_id"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="12" />
 
-        <EditText android:id="@+id/txtExchangeRate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Tipo de Cambio (ej 520.5)" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/txtAmountToExchange" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Monto a Cambiar" android:inputType="numberDecimal" />
+        <EditText
+            android:id="@+id/exch_txtName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_name"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="100" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Moneda:" android:layout_marginTop="8dp"/>
-        <Spinner android:id="@+id/spnCurrencyType" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText
+            android:id="@+id/exch_txtFirstName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_first_name"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="60" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Banco:" android:layout_marginTop="8dp"/>
-        <Spinner android:id="@+id/spnBank" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <EditText
+            android:id="@+id/exch_txtLastName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_last_name"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="60" />
 
-        <EditText android:id="@+id/txtTotalAmountToPay" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Monto Total a Pagar" android:enabled="false" />
+        <EditText
+            android:id="@+id/exch_txtPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_phone"
+            android:importantForAutofill="no"
+            android:inputType="number"
+            android:maxLength="8" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Fecha y Hora (&lt;= ahora):" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/txtDateTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="2024-01-15 10:00" />
+        <EditText
+            android:id="@+id/exch_txtEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_email"
+            android:importantForAutofill="no"
+            android:inputType="textEmailAddress"
+            android:maxLength="120" />
 
+        <EditText
+            android:id="@+id/exch_txtAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_address"
+            android:importantForAutofill="no"
+            android:inputType="textPostalAddress"
+            android:maxLength="255" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/exch_label_currency" />
+
+        <Spinner
+            android:id="@+id/exch_spnCurrencyType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <EditText
+            android:id="@+id/exch_txtExchangeRate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:hint="@string/exch_hint_exchange_rate"
+            android:importantForAutofill="no"
+            android:inputType="none" />
+
+        <EditText
+            android:id="@+id/exch_txtAmountToExchange"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/exch_hint_amount"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal" />
+
+        <EditText
+            android:id="@+id/exch_txtTotalAmountToPay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:hint="@string/exch_hint_total"
+            android:importantForAutofill="no"
+            android:inputType="none" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/exch_label_bank" />
+
+        <Spinner
+            android:id="@+id/exch_spnBank"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <EditText
+            android:id="@+id/exch_txtDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="@string/exch_hint_date_time"
+            android:importantForAutofill="no"
+            android:inputType="none" />
 
     </LinearLayout>
 </ScrollView>

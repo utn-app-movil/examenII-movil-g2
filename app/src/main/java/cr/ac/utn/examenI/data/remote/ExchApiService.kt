@@ -1,19 +1,31 @@
 package cr.ac.utn.examenI.data.remote
 
-import cr.ac.utn.examenI.data.local.entities.ExchEntity
-import cr.ac.utn.examenI.data.remote.catalog.*
+import cr.ac.utn.examenI.data.remote.catalog.ExchCatalogDto
 import retrofit2.Response
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 interface ExchApiService {
 
+    @GET("api/exchanges/catalog")
     suspend fun getCatalog(): Response<ApiResponse<ExchCatalogDto>>
 
-    suspend fun getAll(): Response<ApiResponse<List<ExchEntity>>>
+    @GET("api/exchanges")
+    suspend fun getAll(): Response<ApiResponse<List<ExchResponseDto>>>
 
-    suspend fun create( item: ExchEntity): Response<ApiResponse<ExchEntity>>
+    @POST("api/exchanges")
+    suspend fun create(@Body item: ExchRequestDto): Response<ApiResponse<ExchResponseDto>>
 
-    suspend fun update(id: String,  item: ExchEntity): Response<ApiResponse<ExchEntity>>
+    @PUT("api/exchanges/{recordId}")
+    suspend fun update(
+        @Path("recordId") recordId: String,
+        @Body item: ExchRequestDto
+    ): Response<ApiResponse<ExchResponseDto>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @DELETE("api/exchanges/{recordId}")
+    suspend fun delete(@Path("recordId") recordId: String): Response<ApiResponse<ExchResponseDto>>
 }

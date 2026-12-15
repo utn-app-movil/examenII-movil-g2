@@ -51,4 +51,34 @@
     <string name="recy_title">Recycling</string>
     <string name="template_title">Template</string>
     <string name="text_add_new">Add New</string>
+
+    <string name="exch_hint_id">ID number</string>
+    <string name="exch_hint_name">First name</string>
+    <string name="exch_hint_first_name">Middle name</string>
+    <string name="exch_hint_last_name">Last name</string>
+    <string name="exch_hint_phone">Phone (8 digits)</string>
+    <string name="exch_hint_email">Email</string>
+    <string name="exch_hint_address">Address</string>
+    <string name="exch_hint_exchange_rate">Exchange rate (colones per unit)</string>
+    <string name="exch_hint_amount">Amount to exchange</string>
+    <string name="exch_hint_total">Amount to pay (colones)</string>
+    <string name="exch_hint_date_time">Date and time (not in the future)</string>
+    <string name="exch_hint_search">Search…</string>
+    <string name="exch_label_currency">Currency</string>
+    <string name="exch_label_bank">Bank</string>
+    <string name="exch_processing">Processing…</string>
+
+    <string name="exch_error_required">This field is required.</string>
+    <string name="exch_error_id_format">The ID number must have between 9 and 12 digits.</string>
+    <string name="exch_error_phone_format">The phone must have 8 digits.</string>
+    <string name="exch_error_email_format">The email is not valid.</string>
+    <string name="exch_error_too_long">Text exceeds the maximum length.</string>
+    <string name="exch_error_amount">Amount must be greater than zero.</string>
+    <string name="exch_error_date_format">Date and time are invalid.</string>
+    <string name="exch_error_date_future">Date and time cannot be in the future.</string>
+    <string name="exch_error_currency_not_allowed">Choose a currency other than CRC.</string>
+    <string name="exch_error_daily_limit">The daily sum for this currency exceeds the daily limit.</string>
+    <string name="exch_error_network">Cannot connect to the server. Try again.</string>
+    <string name="exch_error_no_session">Active session expired. Sign in again.</string>
+    <string name="exch_error_sync">Failed to sync information.</string>
 </resources>
