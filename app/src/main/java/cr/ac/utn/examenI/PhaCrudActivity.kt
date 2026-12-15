@@ -3,7 +3,7 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Toast
@@ -37,10 +37,14 @@ class PhaCrudActivity : AppCompatActivity() {
     private val viewModel: PhaViewModel by viewModels()
     private var currentId: String? = null
 
+    private var catalogMedications = emptyList<String>()
+    private var formReady = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_pha_crud)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -60,40 +64,108 @@ class PhaCrudActivity : AppCompatActivity() {
         txtTotalAmount = findViewById(R.id.txtTotalAmount)
         txtDateTime = findViewById(R.id.txtDateTime)
 
-        lifecycleScope.launch {
-            viewModel.fetchCatalog()
-        }
+        chkCrema.visibility = View.GONE
+        chkPastillas.visibility = View.GONE
+        chkJarabe.visibility = View.GONE
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now()))
+
+        lifecycleScope.launch {
+            loadCatalog()
+
+            if (!currentId.isNullOrEmpty()) {
+                formReady = loadExistingData(currentId!!)
+            } else {
+                txtDateTime.setText(
+                    util.formatDateTime(LocalDateTime.now())
+                )
+                formReady = true
+            }
         }
-
-
     }
 
-    private fun loadExistingData(id: String) {
-        lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
-            txtId.setText(item.id)
-            txtId.isEnabled = false
-            txtName.setText(item.name)
-            txtFirstName.setText(item.firstName)
-            txtLastName.setText(item.lastName)
-            txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
-            txtEmail.setText(item.email)
-            txtAddress.setText(item.address)
-            chkCrema.isChecked = item.medicineName.contains("Crema")
-            chkPastillas.isChecked = item.medicineName.contains("Pastillas")
-            chkJarabe.isChecked = item.medicineName.contains("Jarabe")
-            txtTotalAmount.setText(item.totalPrice.toString())
-            txtDateTime.setText(item.saleDateTime)
+    private suspend fun loadCatalog() {
+        catalogMedications = viewModel.fetchCatalog()
+
+        configureCheckBox(chkCrema, "Crema")
+        configureCheckBox(chkPastillas, "Pastillas")
+        configureCheckBox(chkJarabe, "Jarabe")
+
+        if (catalogMedications.isEmpty()) {
+            Toast.makeText(
+                this,
+                "No se pudo cargar el catalogo de medicamentos.",
+                Toast.LENGTH_SHORT
+            ).show()
         }
+    }
+
+    private fun configureCheckBox(
+        checkBox: CheckBox,
+        medication: String
+    ) {
+        val catalogName = catalogMedications.firstOrNull {
+            it.equals(medication, ignoreCase = true)
+        }
+
+        if (catalogName != null) {
+            checkBox.text = catalogName
+            checkBox.visibility = View.VISIBLE
+            checkBox.isEnabled = true
+        } else {
+            checkBox.isChecked = false
+            checkBox.visibility = View.GONE
+            checkBox.isEnabled = false
+        }
+    }
+
+    private suspend fun loadExistingData(id: String): Boolean {
+        val item = viewModel.getById(id)
+
+        if (item == null) {
+            Toast.makeText(
+                this,
+                "No se pudo cargar el registro.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return false
+        }
+
+        txtId.setText(item.id)
+        txtId.isEnabled = false
+        txtName.setText(item.name)
+        txtFirstName.setText(item.firstName)
+        txtLastName.setText(item.lastName)
+        txtPhone.setText(
+            if (item.phone > 0) item.phone.toString() else ""
+        )
+        txtEmail.setText(item.email)
+        txtAddress.setText(item.address)
+
+        val selectedMeds = item.medicineName
+            .split(",")
+            .map { it.trim() }
+
+        listOf(chkCrema, chkPastillas, chkJarabe).forEach { checkBox ->
+            checkBox.isChecked =
+                checkBox.visibility == View.VISIBLE &&
+                        selectedMeds.any {
+                            it.equals(
+                                checkBox.text.toString(),
+                                ignoreCase = true
+                            )
+                        }
+        }
+
+        txtTotalAmount.setText(item.totalPrice.toString())
+        txtDateTime.setText(item.saleDateTime)
+
+        return true
     }
 
     private fun doSave() {
+        if (!formReady) return
+
         val id = txtId.text.toString().trim()
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
@@ -105,16 +177,35 @@ class PhaCrudActivity : AppCompatActivity() {
         val dateTimeStr = txtDateTime.text.toString().trim()
 
         if (id.isEmpty() || name.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Por favor complete los campos requeridos.",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
-        val selectedMeds = mutableListOf<String>()
-        if (chkCrema.isChecked) selectedMeds.add("Crema")
-        if (chkPastillas.isChecked) selectedMeds.add("Pastillas")
-        if (chkJarabe.isChecked) selectedMeds.add("Jarabe")
+        val selectedMeds = listOf(
+            chkCrema,
+            chkPastillas,
+            chkJarabe
+        ).filter {
+            it.isChecked && it.visibility == View.VISIBLE
+        }.map {
+            it.text.toString()
+        }
+
+        if (selectedMeds.isEmpty()) {
+            Toast.makeText(
+                this,
+                "Seleccione al menos un medicamento.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
 
         val model = PhaModel(
+            recordId = currentId.orEmpty(),
             id = id,
             name = name,
             firstName = firstName,
@@ -123,7 +214,7 @@ class PhaCrudActivity : AppCompatActivity() {
             email = email,
             address = address,
             medicineCode = "MED-001",
-            medicineName = if (selectedMeds.isNotEmpty()) selectedMeds.joinToString(", ") else "Gripofria",
+            medicineName = selectedMeds.joinToString(", "),
             quantity = 1,
             unitPrice = totalAmt,
             totalPrice = totalAmt,
@@ -131,27 +222,53 @@ class PhaCrudActivity : AppCompatActivity() {
         )
 
         lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
+            val success = viewModel.save(
+                model,
+                currentId.isNullOrEmpty()
+            )
+
             if (success) {
-                Toast.makeText(this@PhaCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@PhaCrudActivity,
+                    getString(R.string.TextSaveSuccess),
+                    Toast.LENGTH_SHORT
+                ).show()
                 finish()
             } else {
-                Toast.makeText(this@PhaCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@PhaCrudActivity,
+                    getString(R.string.TextSaveError),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
-        util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
+        if (!formReady) return
+
+        val id = currentId ?: return
+
+        util.showDialogCondition(
+            this,
+            getString(R.string.TextDeleteQuestion)
+        ) {
             lifecycleScope.launch {
                 val success = viewModel.delete(id)
+
                 if (success) {
-                    Toast.makeText(this@PhaCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@PhaCrudActivity,
+                        getString(R.string.TextDeleteSuccess),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     finish()
                 } else {
-                    Toast.makeText(this@PhaCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@PhaCrudActivity,
+                        getString(R.string.TextDeleteError),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -164,9 +281,21 @@ class PhaCrudActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.mnu_save -> { doSave(); true }
-            R.id.mnu_delete -> { doDelete(); true }
-            R.id.mnu_cancel -> { finish(); true }
+            R.id.mnu_save -> {
+                doSave()
+                true
+            }
+
+            R.id.mnu_delete -> {
+                doDelete()
+                true
+            }
+
+            R.id.mnu_cancel -> {
+                finish()
+                true
+            }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
