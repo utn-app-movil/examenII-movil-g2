@@ -76,7 +76,7 @@ class PayListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.payPeriod.contains(query, ignoreCase = true)
+                        it.position.contains(query, ignoreCase = true)
             }
         }
         rvList.adapter = ListAdapter(filtered, this)

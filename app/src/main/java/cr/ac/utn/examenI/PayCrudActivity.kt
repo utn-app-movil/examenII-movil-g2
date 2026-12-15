@@ -3,8 +3,9 @@ package cr.ac.utn.examenI
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -26,10 +27,13 @@ class PayCrudActivity : AppCompatActivity() {
     private lateinit var txtPhone: EditText
     private lateinit var txtEmail: EditText
     private lateinit var txtAddress: EditText
-    private lateinit var txtSalary: EditText
+    private lateinit var spnPosition: Spinner
+    private lateinit var txtGrossSalary: EditText
+    private lateinit var txtExtraHours: EditText
 
     private val viewModel: PayViewModel by viewModels()
     private var currentId: String? = null
+    private var positions = mutableListOf("Desarrollador Senior", "Analista", "Gerente", "Contador", "Asistente")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,18 +52,31 @@ class PayCrudActivity : AppCompatActivity() {
         txtPhone = findViewById(R.id.txtPhone)
         txtEmail = findViewById(R.id.txtEmail)
         txtAddress = findViewById(R.id.txtAddress)
-        txtSalary = findViewById(R.id.txtSalary)
+        spnPosition = findViewById(R.id.spnPosition)
+        txtGrossSalary = findViewById(R.id.txtGrossSalary)
+        txtExtraHours = findViewById(R.id.txtExtraHours)
+
+        updateSpinner()
 
         lifecycleScope.launch {
-            viewModel.fetchCatalog()
+            val fetched = viewModel.fetchCatalog()
+            if (fetched.isNotEmpty()) {
+                positions.clear()
+                positions.addAll(fetched)
+                updateSpinner()
+            }
         }
 
         currentId = intent.getStringExtra(EXTRA_ID)
         if (!currentId.isNullOrEmpty()) {
             loadExistingData(currentId!!)
         }
+    }
 
-
+    private fun updateSpinner() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, positions)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spnPosition.adapter = adapter
     }
 
     private fun loadExistingData(id: String) {
@@ -73,7 +90,10 @@ class PayCrudActivity : AppCompatActivity() {
             txtPhone.setText(if (item.phone > 0) item.phone.toString() else "")
             txtEmail.setText(item.email)
             txtAddress.setText(item.address)
-            txtSalary.setText(item.baseSalary.toString())
+            val pos = positions.indexOf(item.position)
+            if (pos >= 0) spnPosition.setSelection(pos)
+            txtGrossSalary.setText(item.grossSalary.toString())
+            txtExtraHours.setText(item.extraHours.toString())
         }
     }
 
@@ -85,14 +105,17 @@ class PayCrudActivity : AppCompatActivity() {
         val phone = txtPhone.text.toString().toIntOrNull() ?: 0
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
-        val baseSalary = txtSalary.text.toString().toDoubleOrNull() ?: 0.0
+        val position = spnPosition.selectedItem?.toString() ?: ""
+        val grossSalary = txtGrossSalary.text.toString().toDoubleOrNull() ?: 0.0
+        val extraHours = txtExtraHours.text.toString().toDoubleOrNull() ?: 0.0
 
-        if (id.isEmpty() || name.isEmpty() || baseSalary <= 0.0) {
+        if (id.isEmpty() || name.isEmpty() || grossSalary <= 0.0) {
             Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val netSalary = baseSalary * 0.90
+        val deductions = grossSalary * 0.1067
+        val netSalary = (grossSalary + (extraHours * 5000.0)) - deductions
 
         val model = PayModel(
             id = id,
@@ -102,11 +125,12 @@ class PayCrudActivity : AppCompatActivity() {
             phone = phone,
             email = email,
             address = address,
-            baseSalary = baseSalary,
-            overtimeHours = 0.0,
-            deductions = baseSalary * 0.10,
+            position = position,
+            grossSalary = grossSalary,
+            extraHours = extraHours,
+            deductions = deductions,
             netSalary = netSalary,
-            payPeriod = "QUINCENAL"
+            createdBy = "USR-001"
         )
 
         lifecycleScope.launch {

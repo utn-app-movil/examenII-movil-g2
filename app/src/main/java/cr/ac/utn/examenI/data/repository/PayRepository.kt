@@ -17,9 +17,23 @@ class PayRepository(
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.positions?.map { it.name } ?: emptyList()
-            if (list.isNotEmpty()) {
-                return list
+            val catalogData = response.body()?.data
+            if (response.isSuccessful && catalogData != null) {
+                catalogData.positions?.let { positions ->
+                    val entities = positions.map { PayPositionCatalogEntity(it.id, it.name, it.overtimeRate) }
+                    catalogDao.insertPositions(entities)
+                }
+                catalogData.legalDeductions?.let { deductions ->
+                    val entities = deductions.map { PayLegalDeductionCatalogEntity(it.code, it.name, it.percentage, it.active) }
+                    catalogDao.insertLegalDeductions(entities)
+                }
+                return catalogData.positions?.map { it.name } ?: emptyList()
+            }
+        } catch (e: Exception) { e.printStackTrace() }
+        try {
+            val local = catalogDao.getPositions()
+            if (local.isNotEmpty()) {
+                return local.map { it.name }
             }
         } catch (e: Exception) { e.printStackTrace() }
         return emptyList()
