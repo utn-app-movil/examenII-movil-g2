@@ -2,21 +2,32 @@ package cr.ac.utn.examenI.data.local.entities
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import cr.ac.utn.examenI.domain.model.RecruModel
 
 @Entity(tableName = "tbl_recruitment")
 data class RecruEntity(
     @PrimaryKey val recordId: String = "",
     val id: String = "",
+
+    @SerializedName("applicantName")
     val name: String = "",
+
     val firstName: String = "",
     val lastName: String = "",
     val phone: Int = 0,
     val email: String = "",
     val address: String = "",
+
+    @SerializedName("position")
     val positionApplied: String = "",
+
+    @SerializedName("expYears")
     val yearsExperience: Int = 0,
+
+    @SerializedName("academicDegree")
     val degree: String = "",
+
     val status: String = "",
     val interviewDate: String = "",
     val createdBy: String = ""

@@ -84,6 +84,14 @@ class RecruListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, RecruCrudActivity::class.java, EXTRA_ID, obj.id)
+
+        if (obj is RecruModel) {
+            util.openActivity(
+                this,
+                RecruCrudActivity::class.java,
+                EXTRA_ID,
+                obj.recordId
+            )
+        }
     }
 }
