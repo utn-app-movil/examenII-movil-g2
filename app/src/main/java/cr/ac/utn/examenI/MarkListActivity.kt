@@ -84,6 +84,7 @@ class MarkListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, MarkCrudActivity::class.java, EXTRA_ID, obj.id)
+        val item = obj as? MarkModel ?: return
+        util.openActivity(this, MarkCrudActivity::class.java, EXTRA_ID, item.recordId)
     }
 }

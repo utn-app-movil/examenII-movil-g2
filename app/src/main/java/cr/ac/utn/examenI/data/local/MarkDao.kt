@@ -1,10 +1,9 @@
 package cr.ac.utn.examenI.data.local
 
-import cr.ac.utn.examenI.data.local.entities.*
-
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import cr.ac.utn.examenI.data.local.entities.MarkEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -12,8 +11,8 @@ interface MarkDao {
     @Query("SELECT * FROM tbl_marketing")
     fun getAllFlow(): Flow<List<MarkEntity>>
 
-    @Query("SELECT * FROM tbl_marketing WHERE recordId = :recordId OR id = :recordId LIMIT 1")
-    suspend fun getById(recordId: String): MarkEntity?
+    @Query("SELECT * FROM tbl_marketing WHERE recordId = :id OR id = :id LIMIT 1")
+    suspend fun getById(id: String): MarkEntity?
 
     @Upsert
     suspend fun upsert(entity: MarkEntity)
@@ -21,6 +20,6 @@ interface MarkDao {
     @Upsert
     suspend fun upsertAll(entities: List<MarkEntity>)
 
-    @Query("DELETE FROM tbl_marketing WHERE recordId = :recordId OR id = :recordId")
-    suspend fun deleteById(recordId: String)
+    @Query("DELETE FROM tbl_marketing WHERE recordId = :id OR id = :id")
+    suspend fun deleteById(id: String)
 }

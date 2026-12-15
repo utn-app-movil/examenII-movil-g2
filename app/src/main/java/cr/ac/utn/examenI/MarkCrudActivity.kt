@@ -4,12 +4,13 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
-import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -18,6 +19,7 @@ import cr.ac.utn.examenI.domain.model.MarkModel
 import cr.ac.utn.examenI.util.EXTRA_ID
 import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.MarkViewModel
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -31,13 +33,17 @@ class MarkCrudActivity : AppCompatActivity() {
     private lateinit var txtAddress: EditText
     private lateinit var txtCampaignName: EditText
     private lateinit var txtBudget: EditText
+    private lateinit var txtActualExpense: EditText
     private lateinit var spnChannel: Spinner
+    private lateinit var chkActive: CheckBox
     private lateinit var txtStartDate: EditText
     private lateinit var txtEndDate: EditText
 
     private val viewModel: MarkViewModel by viewModels()
+
     private var currentId: String? = null
-    private val channels = mutableListOf("Digital", "TV", "Radio", "Prensa")
+    private var channelNames = emptyList<String>()
+    private var pendingChannel: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +55,21 @@ class MarkCrudActivity : AppCompatActivity() {
             insets
         }
 
+        bindViews()
+        observeCatalogs()
+        syncCatalogs()
+
+        currentId = intent.getStringExtra(EXTRA_ID)
+        if (!currentId.isNullOrEmpty()) {
+            loadExistingData(currentId!!)
+        } else {
+            chkActive.isChecked = true
+            txtStartDate.setText(util.formatDate(LocalDate.now()))
+            txtEndDate.setText(util.formatDate(LocalDate.now().plusMonths(DEFAULT_DURATION_MONTHS)))
+        }
+    }
+
+    private fun bindViews() {
         txtId = findViewById(R.id.txtId)
         txtName = findViewById(R.id.txtName)
         txtFirstName = findViewById(R.id.txtFirstName)
@@ -58,36 +79,40 @@ class MarkCrudActivity : AppCompatActivity() {
         txtAddress = findViewById(R.id.txtAddress)
         txtCampaignName = findViewById(R.id.txtCampaignName)
         txtBudget = findViewById(R.id.txtBudget)
+        txtActualExpense = findViewById(R.id.txtActualExpense)
         spnChannel = findViewById(R.id.spnChannel)
+        chkActive = findViewById(R.id.chkActive)
         txtStartDate = findViewById(R.id.txtStartDate)
         txtEndDate = findViewById(R.id.txtEndDate)
-
-        updateSpinner()
-
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                channels.clear()
-                channels.addAll(fetched)
-                updateSpinner()
-            }
-        }
-
-        currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtStartDate.setText(util.formatDate(LocalDate.now()))
-            txtEndDate.setText(util.formatDate(LocalDate.now().plusMonths(6)))
-        }
-
-
     }
 
-    private fun updateSpinner() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, channels)
+    private fun observeCatalogs() {
+        lifecycleScope.launch {
+            viewModel.channelsFlow.collectLatest { channels ->
+                channelNames = channels
+                refreshChannels()
+            }
+        }
+    }
+
+    private fun syncCatalogs() {
+        lifecycleScope.launch {
+            viewModel.fetchCatalog()
+        }
+    }
+
+    private fun refreshChannels() {
+        if (channelNames.isEmpty()) return
+        fillSpinner(spnChannel, channelNames, pendingChannel ?: spnChannel.selectedItem?.toString())
+        pendingChannel = null
+    }
+
+    private fun fillSpinner(spinner: Spinner, values: List<String>, selected: String?) {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, values)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spnChannel.adapter = adapter
+        spinner.adapter = adapter
+        val index = values.indexOf(selected)
+        if (index >= 0) spinner.setSelection(index)
     }
 
     private fun loadExistingData(id: String) {
@@ -103,73 +128,72 @@ class MarkCrudActivity : AppCompatActivity() {
             txtAddress.setText(item.address)
             txtCampaignName.setText(item.campaignName)
             txtBudget.setText(item.budget.toString())
-            val pos = channels.indexOf(item.channel)
-            if (pos >= 0) spnChannel.setSelection(pos)
+            txtActualExpense.setText(item.actualExpense.toString())
+            chkActive.isChecked = item.active
             txtStartDate.setText(item.startDate)
             txtEndDate.setText(item.endDate)
+            pendingChannel = item.channel
+            refreshChannels()
         }
     }
 
+    private fun buildModel() = MarkModel(
+        id = txtId.text.toString().trim(),
+        recordId = currentId.orEmpty(),
+        name = txtName.text.toString().trim(),
+        firstName = txtFirstName.text.toString().trim(),
+        lastName = txtLastName.text.toString().trim(),
+        phone = txtPhone.text.toString().trim().toIntOrNull() ?: 0,
+        email = txtEmail.text.toString().trim(),
+        address = txtAddress.text.toString().trim(),
+        campaignName = txtCampaignName.text.toString().trim(),
+        channel = spnChannel.selectedItem?.toString() ?: "",
+        budget = txtBudget.text.toString().trim().toDoubleOrNull() ?: 0.0,
+        actualExpense = txtActualExpense.text.toString().trim().toDoubleOrNull() ?: 0.0,
+        active = chkActive.isChecked,
+        startDate = util.formatDate(util.parseStringToDateModern(txtStartDate.text.toString())),
+        endDate = util.formatDate(util.parseStringToDateModern(txtEndDate.text.toString()))
+    )
+
     private fun doSave() {
-        val id = txtId.text.toString().trim()
-        val name = txtName.text.toString().trim()
-        val firstName = txtFirstName.text.toString().trim()
-        val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
-        val email = txtEmail.text.toString().trim()
-        val address = txtAddress.text.toString().trim()
-        val campaign = txtCampaignName.text.toString().trim()
-        val budgetVal = txtBudget.text.toString().toDoubleOrNull() ?: 0.0
-        val channel = spnChannel.selectedItem?.toString() ?: ""
-        val startStr = txtStartDate.text.toString().trim()
-        val endStr = txtEndDate.text.toString().trim()
-
-        if (id.isEmpty() || campaign.isEmpty()) {
-            Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val model = MarkModel(
-            id = id,
-            name = name,
-            firstName = firstName,
-            lastName = lastName,
-            phone = phone,
-            email = email,
-            address = address,
-            campaignName = campaign,
-            targetAudience = "",
-            budget = budgetVal,
-            channel = channel,
-            startDate = startStr,
-            endDate = endStr
-        )
-
+        val model = buildModel()
+        val isNew = currentId.isNullOrEmpty()
         lifecycleScope.launch {
-            val success = viewModel.save(model, currentId.isNullOrEmpty())
-            if (success) {
-                Toast.makeText(this@MarkCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
+            val errorMessage = viewModel.validate(model)
+            if (errorMessage != null) {
+                showMessage(errorMessage)
+                return@launch
+            }
+            if (viewModel.save(model, isNew)) {
+                showMessage(R.string.TextSaveSuccess)
                 finish()
             } else {
-                Toast.makeText(this@MarkCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+                showMessage(R.string.TextSaveError)
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
-        if (id.isEmpty()) return
+        val id = currentId
+        if (id.isNullOrEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
-                val success = viewModel.delete(id)
-                if (success) {
-                    Toast.makeText(this@MarkCrudActivity, getString(R.string.TextDeleteSuccess), Toast.LENGTH_SHORT).show()
+                if (viewModel.delete(id)) {
+                    showMessage(R.string.TextDeleteSuccess)
                     finish()
                 } else {
-                    Toast.makeText(this@MarkCrudActivity, getString(R.string.TextDeleteError), Toast.LENGTH_SHORT).show()
+                    showMessage(R.string.TextDeleteError)
                 }
             }
         }
+    }
+
+    private fun showMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showMessage(@StringRes message: Int) {
+        showMessage(getString(message))
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -184,5 +208,9 @@ class MarkCrudActivity : AppCompatActivity() {
             R.id.mnu_cancel -> { finish(); true }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    private companion object {
+        const val DEFAULT_DURATION_MONTHS = 6L
     }
 }
