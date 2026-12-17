@@ -40,7 +40,7 @@ data class BidEntity(
 }
 
 fun BidModel.toEntity() = BidEntity(
-    recordId = if (!recordId.isNullOrEmpty()) recordId else (id ?: ""),
+    recordId = recordId,
     id = id ?: "",
     name = name ?: "",
     firstName = firstName ?: "",

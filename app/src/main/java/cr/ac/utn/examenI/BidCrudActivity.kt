@@ -21,6 +21,10 @@ import cr.ac.utn.examenI.util.util
 import cr.ac.utn.examenI.viewmodel.BidViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import android.view.View
+import android.widget.AdapterView
+import android.widget.TextView
+import cr.ac.utn.examenI.data.local.entities.BidArticleCatalogEntity
 
 class BidCrudActivity : AppCompatActivity() {
     private lateinit var txtId: EditText
@@ -38,7 +42,15 @@ class BidCrudActivity : AppCompatActivity() {
 
     private val viewModel: BidViewModel by viewModels()
     private var currentId: String? = null
-    private var articleCodes = mutableListOf("ART-001", "ART-002", "ART-003", "ART-004")
+    private var articleCodes = mutableListOf<String>()
+
+    private lateinit var txtArticleInfo: TextView
+
+    private var articles = emptyList<BidArticleCatalogEntity>()
+
+    private var increments = emptyMap<String, Double>()
+
+    private var original: BidModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,25 +74,33 @@ class BidCrudActivity : AppCompatActivity() {
         txtBidAmount = findViewById(R.id.txtBidAmount)
         chkAwarded = findViewById(R.id.chkAwarded)
         txtDateTime = findViewById(R.id.txtDateTime)
-
-        updateSpinner()
-
-        lifecycleScope.launch {
-            val fetched = viewModel.fetchCatalog()
-            if (fetched.isNotEmpty()) {
-                articleCodes.clear()
-                articleCodes.addAll(fetched)
-                updateSpinner()
-            }
-        }
+        txtArticleInfo = findViewById(R.id.bidTxtArticleInfo)
 
         currentId = intent.getStringExtra(EXTRA_ID)
-        if (!currentId.isNullOrEmpty()) {
-            loadExistingData(currentId!!)
-        } else {
-            txtDateTime.setText(util.formatDateTime(LocalDateTime.now()))
-        }
 
+        lifecycleScope.launch {
+            articles = viewModel.bidGetArticles()
+
+            increments = viewModel.bidGetIncrements()
+                .associate { it.articleCode to it.minIncrement }
+
+            articleCodes.clear()
+            articleCodes.addAll(articles.map { it.code })
+
+            if (articleCodes.isEmpty()) {
+                toast("Sin catálogo. Vuelva a la lista con internet.")
+            }
+
+            updateSpinner()
+
+            if (!currentId.isNullOrEmpty()) {
+                loadExistingData(currentId!!)
+            } else {
+                txtDateTime.setText(
+                    util.formatDateTime(LocalDateTime.now())
+                )
+            }
+        }
 
     }
 
@@ -88,11 +108,56 @@ class BidCrudActivity : AppCompatActivity() {
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, articleCodes)
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spnArticleCode.adapter = adapter
+
+        spnArticleCode.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+
+                override fun onItemSelected(
+                    p: AdapterView<*>?,
+                    v: View?,
+                    pos: Int,
+                    id: Long
+                ) {
+                    showArticleInfo()
+                }
+
+                override fun onNothingSelected(
+                    p: AdapterView<*>?
+                ) {}
+            }
+    }
+
+    private fun showArticleInfo() {
+
+        val a = articles.getOrNull(
+            spnArticleCode.selectedItemPosition
+        ) ?: return
+
+        txtArticleInfo.text =
+            "%s | Precio base: %.2f | Incremento mínimo: %.2f"
+                .format(
+                    a.name,
+                    a.basePrice,
+                    increments[a.code] ?: 0.0
+                )
+    }
+
+    private fun toast(message: String) {
+        Toast.makeText(
+            this,
+            message,
+            Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun loadExistingData(id: String) {
         lifecycleScope.launch {
-            val item = viewModel.getById(id) ?: return@launch
+            val item = viewModel.getById(id)
+
+            if (item == null) {toast(viewModel.bidError ?: "No se encontró la oferta")
+                return@launch  }
+
+            original = item
             txtId.setText(item.id)
             txtId.isEnabled = false
             txtName.setText(item.name)
@@ -104,9 +169,9 @@ class BidCrudActivity : AppCompatActivity() {
             val pos = articleCodes.indexOf(item.articleCode)
             if (pos >= 0) spnArticleCode.setSelection(pos)
             txtDescription.setText(item.description)
-            txtBidAmount.setText(item.bidAmount.toString())
+            txtBidAmount.setText(item.bidAmount.toBigDecimal().toPlainString())
             chkAwarded.isChecked = item.awarded
-            txtDateTime.setText(item.bidDateTime)
+            txtDateTime.setText(item.bidDateTime.replace('T', ' ').take(16))
         }
     }
 
@@ -115,7 +180,7 @@ class BidCrudActivity : AppCompatActivity() {
         val name = txtName.text.toString().trim()
         val firstName = txtFirstName.text.toString().trim()
         val lastName = txtLastName.text.toString().trim()
-        val phone = txtPhone.text.toString().toIntOrNull() ?: 0
+        val phone = txtPhone.text.toString().trim()
         val email = txtEmail.text.toString().trim()
         val address = txtAddress.text.toString().trim()
         val article = spnArticleCode.selectedItem?.toString() ?: ""
@@ -126,6 +191,11 @@ class BidCrudActivity : AppCompatActivity() {
 
         if (id.isEmpty() || name.isEmpty() || article.isEmpty()) {
             Toast.makeText(this, "Por favor complete los campos requeridos.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!id.matches(Regex("\\d{9,12}"))) {
+            txtId.error = "Debe tener de 9 a 12 dígitos, sin guiones"
             return
         }
 
@@ -141,6 +211,7 @@ class BidCrudActivity : AppCompatActivity() {
         }
 
         val model = BidModel(
+            recordId = currentId.orEmpty(),
             id = id,
             name = name,
             firstName = firstName,
@@ -156,18 +227,39 @@ class BidCrudActivity : AppCompatActivity() {
         )
 
         lifecycleScope.launch {
+            val prev = original
+
+            if (prev == null || prev.articleCode != model.articleCode || prev.bidAmount != model.bidAmount) {
+                val all = viewModel.bidGetAll()
+
+                if (all == null) {
+                    toast(viewModel.bidError ?: "Error al consultar ofertas")
+                    return@launch
+                }
+
+                val max = all.filter {
+                    it.articleCode == model.articleCode && it.recordId != currentId
+                }.maxOfOrNull { it.bidAmount }
+
+                if (max != null && model.bidAmount <= max) {
+                    txtBidAmount.error = "Debe superar la oferta máxima: $max"
+                    return@launch
+                }
+            }
+
             val success = viewModel.save(model, currentId.isNullOrEmpty())
+
             if (success) {
-                Toast.makeText(this@BidCrudActivity, getString(R.string.TextSaveSuccess), Toast.LENGTH_SHORT).show()
+                toast(getString(R.string.TextSaveSuccess))
                 finish()
             } else {
-                Toast.makeText(this@BidCrudActivity, getString(R.string.TextSaveError), Toast.LENGTH_SHORT).show()
+                toast("${getString(R.string.TextSaveError)} ${viewModel.bidError.orEmpty()}")
             }
         }
     }
 
     private fun doDelete() {
-        val id = txtId.text.toString().trim()
+        val id = currentId ?: return
         if (id.isEmpty()) return
         util.showDialogCondition(this, getString(R.string.TextDeleteQuestion)) {
             lifecycleScope.launch {
