@@ -17,7 +17,7 @@ class RentRepository(
     override suspend fun fetchCatalog(): List<String> {
         try {
             val response = api.getCatalog()
-            val list = response.body()?.data?.properties?.map { it.name } ?: emptyList()
+            val list = response.body()?.data?.properties?.map { it.code } ?: emptyList()
             if (list.isNotEmpty()) {
                 return list
             }

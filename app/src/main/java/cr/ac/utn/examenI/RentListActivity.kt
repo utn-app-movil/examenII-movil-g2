@@ -76,7 +76,7 @@ class RentListActivity : AppCompatActivity(), OnItemClickListener {
         } else {
             allItems.filter {
                 it.fullName.contains(query, ignoreCase = true) ||
-                        it.propertyAddress.contains(query, ignoreCase = true) ||
+                        it.propertyCode.contains(query, ignoreCase = true) ||
                         it.province.contains(query, ignoreCase = true)
             }
         }
