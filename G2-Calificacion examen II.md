@@ -1362,3 +1362,38 @@ E1 = 5 y E2 = 3 por instrucción docente; E3 y E4 = NV en todos. "Confirmado" = 
 2. Abrir la lista y el CRUD de cada módulo con un usuario autenticado para calificar E3; ejecutar alta, edición y eliminación con Logcat activo para calificar E4.
 3. Reprobar con la API real los defectos marcados como "probable" (por ejemplo, el update de Lib y el `services` de Cli).
 4. Registrar los puntos de E3/E4 en la matriz y calcular la nota final /50.
+
+## 6. Calificaciones por estudiante y uso de IA
+
+Notas provisionales tomadas de la matriz de la sección 5: E3 y E4 (10 puntos) siguen pendientes de prueba en emulador.
+
+| N.º | Estudiante | Módulo | Prefijo | Ejecución E1+E2 (máx. 10) | Funcionalidad F (máx. 25) | Buenas prácticas B (máx. 5) | Puntos confirmados (de 40) | Nota mínima posible (/50) | Nota máxima posible (/50) | ¿Uso de IA demostrado? | Porcentaje de uso de IA | Indicios observados (no son prueba) |
+|---:|---|---|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| 1 | Vernon | Citas | `app_` | 8 | 10 | 2 | **20** | 20 | 30 | No demostrado | No determinable | Frase con forma de prompt en observaciones.txt; 157 archivos en un solo commit; archivos .old y _new sobrantes |
+| 2 | Justin | Control de vacunación | `vac_` | 8 | 24 | 4 | **36** | 36 | 46 | No demostrado | No determinable | Comentarios KDoc uniformes; estructura común con otros branches; un solo commit |
+| 3 | Eliana | Control renovación de licencia | `lic_` | 8 | 14 | 3 | **25** | 25 | 35 | No demostrado | No determinable | Logs y literales en inglés mezclados con interfaz en español; un solo commit |
+| 4 | Luis Díaz | Control enfermería | `med_` | 8 | 21 | 3 | **32** | 32 | 42 | No demostrado | No determinable | Patrones genéricos (safeCall, MedValidator); la depuración documentada reduce la sospecha |
+| 5 | Minor | Gestión de clientes | `cli_` | 8 | 11 | 3 | **22** | 22 | 32 | No demostrado | No determinable | Sin indicios fuertes |
+| 6 | Julian | Registro Vuelos | `fli_` | 8 | 2 | 3 | **13** | 13 | 23 | No demostrado | No determinable | Sin indicios de generación automática |
+| 7 | José | Alquileres | `rent_` | 8 | 8 | 3 | **19** | 19 | 29 | No demostrado | No determinable | Sin patrones de generación automática |
+| 8 | Daniel | Eventos | `eve_` | 8 | 16 | 3 | **27** | 27 | 37 | No demostrado | No determinable | Sin indicios fuertes; documenta errores reales |
+| 9 | Ariana | Farmacia | `pha_` | 8 | 20 | 4 | **32** | 32 | 42 | No demostrado | No determinable | Indicio débil: un solo commit y estructura común con otros módulos |
+| 10 | Stacy | Reclutamiento | `recru_` | 8 | 23 | 3 | **34** | 34 | 44 | No demostrado | No determinable | Estructura casi idéntica a la de Train (Siany) |
+| 11 | Derian | Subasta | `bid_` | 8 | 17 | 4 | **29** | 29 | 39 | No demostrado | No determinable | Commit y README casi idénticos a los de Cristopher; funciones auxiliares con prefijo uniforme |
+| 12 | Josué | SINPE | `sin_` | 8 | 22 | 4 | **34** | 34 | 44 | No demostrado | No determinable | Patrón no concluyente: implementación compacta en un solo commit |
+| 13 | Clarence | Nómina | `pay_` | 8 | 8 | 3 | **19** | 19 | 29 | No demostrado | No determinable | Sin indicios fuertes |
+| 14 | Alison | Inventario | `inv_` | 8 | 22 | 3 | **33** | 33 | 43 | No demostrado | No determinable | Indicio moderado no concluyente: documentación extensa y uniforme; estructura común |
+| 15 | Cristopher | Naviera | `ship_` | 8 | 23 | 3 | **34** | 34 | 44 | No demostrado | No determinable | Commits y README casi idénticos a los de Derian; estructura común con otros branches |
+| 16 | Ana Rutth | Biblioteca | `lib_` | 8 | 13 | 3 | **24** | 24 | 34 | No demostrado | No determinable | Sin indicios fuertes |
+| 17 | Angie | Tipo de cambio | `exch_` | 8 | 23 | 3 | **34** | 34 | 44 | No demostrado | No determinable | 19 commits en 15 minutos con archivos ya terminados; arquitectura superior al promedio |
+| 18 | Siany | Capacitación | `train_` | 8 | 18 | 3 | **29** | 29 | 39 | No demostrado | No determinable | Estructura muy similar a la de Recru (Stacy) |
+| 19 | Gerson | Servicio de correo | `notif_` | 8 | 12 | 3 | **23** | 23 | 33 | No demostrado | No determinable | Sin indicios fuertes |
+| 20 | Marcos | Contribution dashboard | `dash_` | 8 | 11 | 2 | **21** | 21 | 31 | No demostrado | No determinable | Sin indicios fuertes |
+| 21 | Abdiel | Seguro | `payen_` | 8 | 20 | 4 | **32** | 32 | 42 | No demostrado | No determinable | Sin indicios fuertes; documentación de errores detallada |
+| 22 | Juan | Gestión de campañas de marketing | `mark_` | 8 | 14 | 3 | **25** | 25 | 35 | No demostrado | No determinable | Sin indicios fuertes |
+| 23 | Wagner | Control de pólizas de seguro empresarial | `ens_` | 8 | 24 | 4 | **36** | 36 | 46 | No demostrado | No determinable | Calidad alta y homogénea en un solo commit, sin documentación |
+
+- **¿Uso de IA demostrado?** "No demostrado" significa que no hay prueba verificable (declaración del estudiante, historial de *prompts* o marcas de una herramienta). No equivale a afirmar que no se usó IA.
+- **Porcentaje de uso de IA:** no puede calcularse de forma confiable a partir del código y ningún estudiante declaró un porcentaje (ver `analisis_uso_ia_proyecto_android.md`, secciones 1 y 5). Puede completarse si el estudiante lo declara.
+- Los indicios sirven para orientar la defensa oral y **no afectan la calificación**.
+- Los módulos 24 (`veh_`), 25 (`prod_`) y 26 (`wat_`) no se incluyen porque no tienen estudiante asignado ni entrega.
