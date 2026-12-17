@@ -12,8 +12,8 @@ interface VacDao {
     @Query("SELECT * FROM tbl_vaccines")
     fun getAllFlow(): Flow<List<VacEntity>>
 
-    @Query("SELECT * FROM tbl_vaccines WHERE recordId = :recordId OR id = :recordId LIMIT 1")
-    suspend fun getById(recordId: String): VacEntity?
+    @Query("SELECT * FROM tbl_vaccines WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): VacEntity?
 
     @Upsert
     suspend fun upsert(entity: VacEntity)
@@ -21,6 +21,6 @@ interface VacDao {
     @Upsert
     suspend fun upsertAll(entities: List<VacEntity>)
 
-    @Query("DELETE FROM tbl_vaccines WHERE recordId = :recordId OR id = :recordId")
-    suspend fun deleteById(recordId: String)
+    @Query("DELETE FROM tbl_vaccines WHERE id = :id")
+    suspend fun deleteById(id: String)
 }
