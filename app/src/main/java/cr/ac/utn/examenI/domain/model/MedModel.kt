@@ -6,15 +6,21 @@ data class MedModel(
     override val name: String = "",
     override val firstName: String = "",
     override val lastName: String = "",
-    override val phone: Int = 0,
+    val phoneNumber: String = "",
     override val email: String = "",
     override val address: String = "",
-    val doctor: String = "",
-    val medications: String = "",
-    val instructions: String = "",
-    val prescriptionDate: String = "",
+    val medications: List<String> = emptyList(),
+    val bloodPressure: String = "",
+    val weight: Double = 0.0,
+    val height: Double = 0.0,
+    val oxygen: Double = 0.0,
+    val dateTime: String = "",
     val createdBy: String = ""
-) : Person(id, name, firstName, lastName, phone, email, address) {
-    override val fullName: String
-        get() = "$name $firstName $lastName - Meds: $medications ($doctor)".trim()
-}
+) : Person(
+    id = id,
+    name = name,
+    firstName = firstName,
+    lastName = lastName,
+    email = email,
+    address = address
+)

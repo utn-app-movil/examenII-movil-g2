@@ -1,19 +1,31 @@
 package cr.ac.utn.examenI.data.remote
 
-import cr.ac.utn.examenI.data.local.entities.MedEntity
-import cr.ac.utn.examenI.data.remote.catalog.*
+import cr.ac.utn.examenI.data.remote.catalog.MedCatalogDto
 import retrofit2.Response
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 interface MedApiService {
 
+    @GET("api/prescriptions/catalog")
     suspend fun getCatalog(): Response<ApiResponse<MedCatalogDto>>
 
-    suspend fun getAll(): Response<ApiResponse<List<MedEntity>>>
+    @GET("api/prescriptions")
+    suspend fun getAll(): Response<ApiResponse<List<MedDto>>>
 
-    suspend fun create( item: MedEntity): Response<ApiResponse<MedEntity>>
+    @POST("api/prescriptions")
+    suspend fun create(@Body item: MedRequest): Response<ApiResponse<MedDto>>
 
-    suspend fun update( id: String,  item: MedEntity): Response<ApiResponse<MedEntity>>
+    @PUT("api/prescriptions/{recordId}")
+    suspend fun update(
+        @Path("recordId") recordId: String,
+        @Body item: MedRequest
+    ): Response<ApiResponse<MedDto>>
 
-    suspend fun delete( id: String): Response<ApiResponse<Unit>>
+    @DELETE("api/prescriptions/{recordId}")
+    suspend fun delete(@Path("recordId") recordId: String): Response<ApiResponse<MedDto>>
 }
