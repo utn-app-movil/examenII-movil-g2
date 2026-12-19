@@ -51,6 +51,7 @@ class TrainListActivity : AppCompatActivity(), OnItemClickListener {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 filterList(s.toString())
             }
+
             override fun afterTextChanged(s: Editable?) {}
         })
 
@@ -80,10 +81,17 @@ class TrainListActivity : AppCompatActivity(), OnItemClickListener {
                         it.instructor.contains(query, ignoreCase = true)
             }
         }
-        rvList.adapter = ListAdapter(filtered, this)
+        rvList.adapter = TrainListAdapter(filtered, this)
     }
 
     override fun onItemClick(obj: Identifier) {
-        util.openActivity(this, TrainCrudActivity::class.java, EXTRA_ID, obj.id)
+        if (obj is TrainModel) {
+            util.openActivity(
+                this,
+                TrainCrudActivity::class.java,
+                EXTRA_ID,
+                obj.recordId
+            )
+        }
     }
 }
